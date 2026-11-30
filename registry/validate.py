@@ -33,6 +33,8 @@ Checks, in order:
 11. Every file in art/ is named for a printing recorded by hand, is the
     image its name says, and carries no metadata; data/images.json holds
     art only for such printings (registry/art.py).
+12. Every unit (Minion or Avatar) face with an attack has a defense
+    (registry/normalise.py fills the half upstream leaves out).
 
 Exit code 0 when every check passes, 1 with a list of violations otherwise.
 """
@@ -49,6 +51,7 @@ from .errata import check_errata, load_errata
 from .db import HISTORY_FIELDS, decode_field, face_of, get_meta, open_db
 from .export import EXPORT_PATH, SCHEMA_PATH, build_export, checksum_path, render
 from .images import load_images
+from .normalise import UNIT_TYPES
 from .ids import id_number
 from .manual import check_manual, load_manual, load_released_with
 from .sets import check_sets, load_sets
@@ -211,10 +214,24 @@ def check_export_matches(con, export_path, errors):
         if card["printing_ids"] != sorted(card["printing_ids"]):
             errors.append(f"card {card['codex_id']}: printing_ids is not sorted")
     check_addresses(export, errors)
+    check_unit_stats(export, errors)
     images = load_images()
     check_images(export, images, errors)
     check_art(export, ART_DIR, errors)
     check_held_art(export, images, errors)
+
+
+def check_unit_stats(export, errors):
+    """Every unit face with an attack has a defense: a unit prints one stat
+    line, and a missing half is a gap in the record, never a fact about the
+    card (registry/normalise.py fills the one upstream leaves out)."""
+    for card in export["cards"]:
+        for label, face in ((card["name"], card), (f"{card['name']} (back)", card.get("back"))):
+            if (face is not None and face.get("type") in UNIT_TYPES
+                    and face.get("attack") is not None and face.get("defense") is None):
+                errors.append(f"card {card['codex_id']} {label}: a {face['type']} with attack "
+                              f"{face['attack']} and no defense; record the printed value as "
+                              f"an override in data/overrides.json")
 
 
 def check_addresses(export, errors):
