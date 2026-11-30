@@ -35,6 +35,7 @@ from .diff import diff, is_noop, summarise
 from .export import write_export
 from .ids import id_number
 from .fetch import apply_overrides, build_snapshot, fetch_api, load_api_file, load_overrides
+from .normalise import fill_unit_defense, report
 
 PENDING_PATH = Path("review") / "pending.json"
 DECISIONS_PATH = Path("review") / "decisions.json"
@@ -290,18 +291,26 @@ def main():
         print(f"snapshot saved to {SNAPSHOT_PATH.as_posix()} "
               f"(re-run with --from-file to act on these exact bytes)")
     snapshot = build_snapshot(raw)
+    retroactive = {}
     if OVERRIDES_PATH.exists():
         unmatched, retroactive = apply_overrides(snapshot, load_overrides(OVERRIDES_PATH))
         for entry in unmatched:
             print(f"note: override no longer matches anything (upstream fixed?): "
                   f"{entry['match']} - {entry['reason']}")
+    # Homogenisation rules run after the overrides, so an override always
+    # wins, and before the diff, so the plan shows what they filled.
+    registry = load_registry_state(con)
+    filled = fill_unit_defense(snapshot, registry["cards"])
+    for line in report(filled):
+        print(line)
+    for name, fields in filled.retroactive.items():
+        retroactive.setdefault(name, set()).update(fields)
 
     decisions = None
     if DECISIONS_PATH.exists():
         decisions = json.loads(DECISIONS_PATH.read_text(encoding="utf-8"))
         print(f"applying human decisions from {DECISIONS_PATH}")
 
-    registry = load_registry_state(con)
     try:
         plan = diff(registry, snapshot, decisions)
     except ValueError as error:

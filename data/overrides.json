@@ -230,5 +230,15 @@
     },
     "retroactive": true,
     "reason": "API data error: upstream serves Runeling (Frost Mage Vs. Lavamancer, set 008) with rarity Ordinary and slot Exceptional. The card is an Exceptional: its own typeline reads \"An Exceptional Mortal, newly etched\". Retroactive because the card never changed, only the record was wrong. Confirmed by the registry owner, 2026-11-18."
+  },
+  {
+    "match": {
+      "card_name": "A Yeti So Shy"
+    },
+    "set_fields": {
+      "cost": 4
+    },
+    "retroactive": true,
+    "reason": "API data error: upstream serves A Yeti So Shy (Frost Mage Vs. Lavamancer, set 008) with cost 3. The printed card (P003097) costs 4, with two air thresholds and power 4. Retroactive because the card never changed, only the record was wrong. Confirmed by the registry owner, 2026-11-30."
   }
 ]
