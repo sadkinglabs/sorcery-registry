@@ -15,15 +15,16 @@ Unit defense
     attack", not "unknown". The rule fills defense from attack, and power
     (derived from the two) follows.
 
-    It fills only a value the registry never had: a new card, or one the
-    registry holds with defense null. Then the card always had that
-    defense and only the record lacked it, so the fill is retroactive: it
-    is written into every history row instead of reading as a change the
-    card underwent (see sync.apply_plan). A card the registry holds with a
-    real defense, which upstream now serves as null, is not filled: that
-    is a change nobody can read from attack alone, so it goes through as
-    upstream serves it and the validator stops the release until a person
-    records the printed value as an override.
+    The card always had that defense and only the record lacked it, so
+    the fill is retroactive: it is written into every history row instead
+    of reading as a change the card underwent (see sync.apply_plan). A
+    card the registry already holds with the same value (this rule's own
+    earlier fill) is filled again, so every later sync is a no-op. A card
+    the registry holds with a different defense - a split line, which
+    upstream now serves as null - is not filled: that cannot be read from
+    attack, so it goes through as upstream serves it and the validator
+    stops the release until a person records the printed value as an
+    override.
 """
 
 from typing import NamedTuple
@@ -58,7 +59,12 @@ def fill_unit_defense(snapshot, held=None):
                 ("back", card.get("back"), (before or {}).get("back"))):
             if not _needs_defense(face):
                 continue
-            if held_face is not None and held_face.get("defense") is not None:
+            recorded = None if held_face is None else held_face.get("defense")
+            # A defense the registry recorded as anything but the attack is a
+            # split line upstream has now dropped: not readable from attack.
+            # One equal to the attack is this rule's own earlier fill (or a
+            # card it agrees with), so filling again keeps every sync a no-op.
+            if recorded is not None and recorded != face["attack"]:
                 left.append(f"{name}{' (back)' if field == 'back' else ''}")
                 continue
             face["defense"] = face["attack"]
@@ -74,6 +80,7 @@ def report(result):
         lines.append(f"rule: defense filled from attack on {len(result.filled)} unit(s) "
                      f"upstream left without one: {', '.join(result.filled)}")
     for name in result.left:
-        lines.append(f"rule: {name} has a recorded defense and upstream now serves none; "
+        lines.append(f"rule: {name} has a recorded defense other than its attack and upstream "
+                     f"now serves none; "
                      f"not filled - record the printed value as an override")
     return lines

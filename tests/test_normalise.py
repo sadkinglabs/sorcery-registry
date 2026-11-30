@@ -72,6 +72,14 @@ class RuleTest(unittest.TestCase):
         self.assertEqual(fill_unit_defense(snapshot).filled, [])
         self.assertEqual(snapshot["cards"]["Apprentice Wizard"]["defense"], 3)
 
+    def test_a_recorded_defense_equal_to_attack_is_kept(self):
+        # The rule's own earlier fill: the next sync must change nothing.
+        held = load_registry_state(held_db(raw_with(4, 4)))["cards"]
+        snapshot = build_snapshot(raw_with(4, None))
+        result = fill_unit_defense(snapshot, held)
+        self.assertEqual((result.filled, result.left), (["Apprentice Wizard"], []))
+        self.assertEqual(snapshot["cards"]["Apprentice Wizard"]["defense"], 4)
+
     def test_a_recorded_defense_is_left_for_a_person(self):
         held = load_registry_state(held_db(raw_with(5, 3)))["cards"]
         snapshot = build_snapshot(raw_with(5, None))
@@ -107,6 +115,20 @@ class SyncTest(unittest.TestCase):
                          [("2026-11-14", None, 4)])
         self.assertTrue(all(p["printed_as_current"] for p in export["printings"]
                             if p["codex_id"] == card["codex_id"]))
+
+
+    def test_the_next_sync_is_a_no_op(self):
+        con = held_db(raw_with(4, None))
+        for as_of in ("2026-11-30", "2026-12-07"):
+            snapshot = build_snapshot(raw_with(4, None))
+            result = fill_unit_defense(snapshot, load_registry_state(con)["cards"])
+            plan = diff(load_registry_state(con), snapshot)
+            apply_plan(con, plan, as_of, result.retroactive)
+        self.assertEqual(plan["card_updates"], [])
+        export = build_export(con)
+        card = next(c for c in export["cards"] if c["name"] == "Apprentice Wizard")
+        rows = [h for h in export["card_history"] if h["codex_id"] == card["codex_id"]]
+        self.assertEqual((card["defense"], card["errata"], len(rows)), (4, False, 1))
 
 
 class ValidatorTest(unittest.TestCase):
