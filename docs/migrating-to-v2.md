@@ -116,7 +116,7 @@ Unchanged: `codex_id`, `name`, `type`, `rarity`, `cost`, `attack`, `life`, `thr_
 
 | v1.x | v2.0 | Note |
 |---|---|---|
-| `set_number` | `set_code` | Same values. It is a code, not a number: `003` is unused. |
+| `set_number` | `set_code` | Same values. It is a code, not a number: `003` and `007` are unused. |
 | `type_text` | `typeline` | Upstream name. |
 | `artist` | `artist` + `artist_slug` | `artist_slug` is new (`jeff_a_menges`). |
 | `released_at` | `released_at` | Same field, new meaning: the date **this printing** reached the public, from upstream's `printedAt`. Alpha printings moved from `2023-04-19` to `2023-06-22`, Beta from `2023-11-10` to `2023-10-06`; promos carry their individual dates. |
