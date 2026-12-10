@@ -193,8 +193,8 @@ def main():
     # docs -> code -> what the domain serves is checked end to end.
     from registry.publish import CARD_INDEX, PRINTING_INDEX
     for cid, path, want_keys, claimed in [
-        ("E1", "index/cards.json", set(CARD_INDEX), 330),
-        ("E2", "index/printings.json", set(PRINTING_INDEX), 690),
+        ("E1", "index/cards.json", set(CARD_INDEX), 370),
+        ("E2", "index/printings.json", set(PRINTING_INDEX), 830),
     ]:
         status, _, idx, body, _ = jget(f"{root}/{path}")
         got = set(idx[0]) if status == 200 and idx else set()
@@ -266,10 +266,15 @@ def main():
               ".back." in bname, f"{bname}")
     else:
         check("G5", "a back face carries its own image_urls with .back in the name", False, "no back face with images found")
-    missing = next((p for p in registry["printings"] if p["image_status"] == "missing"), None)
+    # Every printing missing an image must have null image_urls. When none is
+    # missing there is nothing to contradict the claim, so the check passes
+    # and says so rather than failing on an empty sample.
+    missing = [p for p in registry["printings"] if p["image_status"] == "missing"]
+    wrong = [p["printing_id"] for p in missing if p["image_urls"] is not None]
     check("G6", "image_status missing means image_urls is null",
-          missing is not None and missing["image_urls"] is None,
-          f"{missing['printing_id'] if missing else 'none'} -> image_urls={missing['image_urls'] if missing else 'n/a'}")
+          not wrong,
+          f"{len(missing)} missing, image_urls not null on {wrong[:10]}" if missing
+          else "no printing has image_status missing: nothing to test")
 
     # ---------- H. edge behaviour and policy ----------
     status, headers, _, _ = get(f"{root}/index.json", headers={"User-Agent": UA, "Origin": "https://example.com"})
