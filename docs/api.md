@@ -166,8 +166,8 @@ Renditions, Scryfall's vocabulary and sizes: `small` 146×204, `normal` 488×680
 
 The registry has ~1,100 cards; filtering them in the client is a millisecond. These are the compact lists to do it with:
 
-- `index/cards.json` - `codex_id`, `name`, `type`, `category`, `rarity`, `elements`, `keywords`, `subtypes`, `cost`, `attack`, `defense`, `power`, `life`, `errata`, `set_codes`, `default_printing_id`, `image_status`, `origin` per card (~330 KB).
-- `index/printings.json` - `printing_id`, `codex_id`, `slug`, `set_code`, `released_with`, `product`, `finish`, `printed_as_current`, `retired_at`, `image_hash`, `image_status`, `origin` per printing (~690 KB).
+- `index/cards.json` - `codex_id`, `name`, `type`, `category`, `rarity`, `elements`, `keywords`, `subtypes`, `cost`, `attack`, `defense`, `power`, `life`, `errata`, `set_codes`, `default_printing_id`, `image_status`, `origin` per card (~370 KB).
+- `index/printings.json` - `printing_id`, `codex_id`, `slug`, `set_code`, `released_with`, `product`, `finish`, `printed_as_current`, `retired_at`, `image_hash`, `image_status`, `origin` per printing (~830 KB).
 - `index/slugs.json` - `{slug: printing_id}` for every slug ever (~100 KB, 3,088 entries).
 
 ## History, whole
