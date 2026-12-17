@@ -41,7 +41,7 @@ now serves and a person confirmed, and those withdrawn as wrong.
 A release that adds a field changes the shape, which schema_version
 reports, not every record that carries it: a new field counts only on
 records where it says something beyond its default, such as a promo's
-released_with recorded by hand.
+released_with recorded by hand or a mini printing's size.
 
 `identifiers_removed` is the sum of removed cards and printings and is
 zero by the registry's first rule: ids are permanent. `--check` enforces
@@ -77,13 +77,16 @@ def _says_nothing(record, key, value):
     Empty is always a default. A new field whose default is not empty is
     listed here: origin is "api" for every record the API serves, and
     released_with repeats the printing's own set unless it was recorded
-    by hand for a promo or curio."""
+    by hand for a promo or curio, and size is standard for every card
+    the game prints full size."""
     if value in (None, [], {}, ""):
         return True
     if key == "origin":
         return value == "api"
     if key == "released_with":
         return value == record.get("set_code")
+    if key == "size":
+        return value == "standard"
     return False
 
 

@@ -17,7 +17,6 @@ columns that are missing. Adding a column keeps every row and every id.
 import argparse
 import sys
 
-from . import SCHEMA_VERSION
 from .db import get_meta, open_db, set_meta
 
 ADDED = {
@@ -54,7 +53,7 @@ def migrate(con):
                 added += 1
     if found == "12" and not added:
         raise ValueError("the database is already at v12 with every column; nothing to do")
-    set_meta(con, "schema_version", SCHEMA_VERSION)
+    set_meta(con, "schema_version", "12")
     con.commit()
 
 
@@ -65,7 +64,7 @@ def main():
     con = open_db(args.db)
     migrate(con)
     con.close()
-    print(f"{args.db}: migrated to schema v{SCHEMA_VERSION}")
+    print(f"{args.db}: migrated to schema v12")
 
 
 if __name__ == "__main__":

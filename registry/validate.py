@@ -35,6 +35,8 @@ Checks, in order:
     art only for such printings (registry/art.py).
 12. Every unit (Minion or Avatar) face with an attack has a defense
     (registry/normalise.py fills the half upstream leaves out).
+13. Every entry in data/sizes.json names a printing that exists and
+    gives it a size the rule (Token mini, else standard) does not.
 
 Exit code 0 when every check passes, 1 with a list of violations otherwise.
 """
@@ -54,6 +56,7 @@ from .images import load_images
 from .normalise import UNIT_TYPES
 from .ids import id_number
 from .manual import check_manual, load_manual, load_released_with
+from .sizes import check_sizes, load_sizes
 from .sets import check_sets, load_sets
 from .notes import check_notes, load_notes
 
@@ -363,6 +366,7 @@ def main():
     check_internal(con, errors)
     check_errata(con, load_errata(), errors)
     check_notes(con, load_notes(), errors)
+    check_sizes(con, load_sizes(), errors)
     kinds = load_sets()
     check_sets(con, kinds, errors)
     check_manual(con, load_manual(kinds=kinds), load_released_with(kinds=kinds), errors, kinds=kinds)

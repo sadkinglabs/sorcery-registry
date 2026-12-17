@@ -281,6 +281,7 @@ class Registry:
             "set_code": printing["set_code"],
             "product": printing["product"],
             "finish": printing["finish"],
+            "size": printing.get("size"),
             "retired_at": printing["retired_at"],
         }
 
@@ -291,8 +292,8 @@ class Registry:
             return {"found": False, "codex_id": card_id}
         printings = [
             {k: p.get(k) for k in ("printing_id", "slug", "set_name", "set_code",
-                                   "released_at", "product", "finish", "artist",
-                                   "retired_at")}
+                                   "released_at", "product", "finish", "size",
+                                   "artist", "retired_at")}
             for p in sorted(self.printings_by_card.get(card_id, []),
                             key=lambda p: p["printing_id"])
         ]
@@ -373,7 +374,7 @@ class Registry:
                 "cards": cards}
 
     def search_printings(self, name=None, card_set=None, product=None,
-                         finish=None, limit=50):
+                         finish=None, limit=50, size=None):
         # product matching ignores case, spaces and underscores, so "Box
         # Topper", "box_topper" and the official BoxTopper all match.
         def norm(text):
@@ -390,10 +391,12 @@ class Registry:
                 continue
             if finish and (p["finish"] or "").lower() != finish.lower():
                 continue
-            results.append({k: p[k] for k in
+            if size and (p.get("size") or "").lower() != size.strip().lower():
+                continue
+            results.append({k: p.get(k) for k in
                             ("printing_id", "codex_id", "card_name", "slug",
                              "set_name", "set_code", "product", "finish",
-                             "retired_at")})
+                             "size", "retired_at")})
         results.sort(key=lambda p: p["printing_id"])
         return {"total_matches": len(results),
                 "distinct_cards": len({p["codex_id"] for p in results}),
@@ -528,17 +531,18 @@ def build_server():
 
     def search_printings(name: str = None, card_set: str = None,
                          product: str = None, finish: str = None,
-                         limit: int = 50) -> dict:
+                         size: str = None, limit: int = 50) -> dict:
         """Search physical printings. name is a case-insensitive substring of
         the card's name; card_set is a set's official code ('006') or name
         ('Gothic'); product is the official product line as the API names it
         (Booster, BoxTopper, Dust, OrganizedPlay, PreconstructedDeck, DraftKit,
         AlphaInvestments, WelcomeKit, Kickstarter, TeamCovenant, StarCityGames
         - case, spaces and underscores are ignored, so 'box topper' works);
-        finish is Standard, Foil or Rainbow. Answers questions like 'what is
-        in the Arthurian Legends box topper' or 'which cards are sold as
-        Dust' in one call."""
-        return registry.search_printings(name, card_set, product, finish, limit)
+        finish is Standard, Foil or Rainbow; size is standard or mini (half
+        size, as many tokens are printed). Answers questions like 'what is
+        in the Arthurian Legends box topper', 'which cards are sold as
+        Dust' or 'which Foot Soldiers are minis' in one call."""
+        return registry.search_printings(name, card_set, product, finish, limit, size=size)
 
     def registry_stats() -> dict:
         """Registry totals, the list of known sets with per-set card and

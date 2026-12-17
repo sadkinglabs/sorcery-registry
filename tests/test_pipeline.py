@@ -787,6 +787,18 @@ class MigrationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             migrate(con)
 
+    def test_v13_records_the_version_and_refuses_anything_but_v12(self):
+        from registry import SCHEMA_VERSION
+        from registry.db import get_meta
+        from registry.migrate_v13 import migrate
+        con = open_db(":memory:")
+        con.executescript(DDL)
+        con.execute("INSERT INTO meta VALUES ('schema_version', '12')")
+        migrate(con)
+        self.assertEqual(get_meta(con, "schema_version"), str(SCHEMA_VERSION))
+        with self.assertRaises(ValueError):
+            migrate(con)
+
 
 class ErrataTest(unittest.TestCase):
     """A printed face recorded by hand flips the printings that carry it."""

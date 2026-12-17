@@ -267,6 +267,21 @@ class SearchPrintingsTest(unittest.TestCase):
         self.assertEqual([p["printing_id"] for p in result["printings"]], ["P000002"])
         self.assertEqual(result["printings"][0]["card_name"], "Apprentice Wizard")
 
+    def test_size_filters_and_is_reported(self):
+        data = copy.deepcopy(DATA)
+        for p in data["printings"]:
+            p["size"] = "standard"
+        data["printings"][1]["size"] = "mini"
+        reg = Registry(data)
+        for spelling in ("mini", "Mini", " MINI "):
+            result = reg.search_printings(size=spelling)
+            self.assertEqual([p["printing_id"] for p in result["printings"]], ["P000002"])
+        self.assertEqual(result["printings"][0]["size"], "mini")
+        self.assertEqual(reg.search_printings(size="standard")["total_matches"], 2)
+        # An export from before schema 13 has no size: nothing matches, nothing breaks.
+        self.assertEqual(self.reg.search_printings(size="mini")["total_matches"], 0)
+        self.assertIsNone(self.reg.search_printings()["printings"][0]["size"])
+
     def test_a_set_code_is_a_label_not_a_number(self):
         self.assertEqual(self.reg.search_printings(card_set="2")["total_matches"], 0)
         self.assertEqual(self.reg.search_printings(card_set="002")["total_matches"], 1)
