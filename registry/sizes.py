@@ -7,11 +7,11 @@ official API does not say which, so the registry records it.
 
 The rule, applied at export time to every printing:
 
-    a printing of a card whose category is Token is "mini",
-    every other printing is "standard",
+    a printing of a card whose category is Token is "Mini",
+    every other printing is "Standard",
     unless data/sizes.json names the printing, which wins.
 
-    {"printings": {"P003077": {"size": "standard", "source": "...",
+    {"printings": {"P003077": {"size": "Standard", "source": "...",
                                "recorded": "2026-12-17"}}}
 
 So the file lists only the exceptions, each with where the fact came from
@@ -31,14 +31,16 @@ from .ids import format_printing_id
 
 SIZES_PATH = Path("data") / "sizes.json"
 
-SIZES = ("standard", "mini")
+# Spelled like every other value the registry carries (finish Standard,
+# category Token): capitalised.
+SIZES = ("Standard", "Mini")
 ENTRY_KEYS = ("size", "source", "recorded")
 PRINTING_ID = re.compile(r"^P\d{6}$")
 
 
 def default_size(category):
     """The size the rule gives a printing of a card in this category."""
-    return "mini" if category == "Token" else "standard"
+    return "Mini" if category == "Token" else "Standard"
 
 
 def size_of(printing_id, category, sizes):

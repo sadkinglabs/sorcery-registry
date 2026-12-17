@@ -77,7 +77,7 @@ def _says_nothing(record, key, value):
     Empty is always a default. A new field whose default is not empty is
     listed here: origin is "api" for every record the API serves, and
     released_with repeats the printing's own set unless it was recorded
-    by hand for a promo or curio, and size is standard for every card
+    by hand for a promo or curio, and size is Standard for every card
     the game prints full size."""
     if value in (None, [], {}, ""):
         return True
@@ -86,7 +86,7 @@ def _says_nothing(record, key, value):
     if key == "released_with":
         return value == record.get("set_code")
     if key == "size":
-        return value == "standard"
+        return value == "Standard"
     return False
 
 

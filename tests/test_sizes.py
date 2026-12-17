@@ -15,7 +15,7 @@ from registry.sizes import check_sizes, default_size, load_sizes, size_of
 from test_sets import populated
 
 ROOT = Path(__file__).resolve().parent.parent
-ENTRY = {"size": "standard", "source": "Store listing.", "recorded": "2026-12-17"}
+ENTRY = {"size": "Standard", "source": "Store listing.", "recorded": "2026-12-17"}
 
 
 def token_fixture():
@@ -43,19 +43,19 @@ class LoadTest(unittest.TestCase):
             return load_sizes(path)
 
     def test_an_entry_loads_in_fixed_key_order(self):
-        loaded = self.load({"printings": {"P000001": {"recorded": "2026-12-17", "size": "mini",
+        loaded = self.load({"printings": {"P000001": {"recorded": "2026-12-17", "size": "Mini",
                                                       "source": "Store listing."}}})
         self.assertEqual(list(loaded["P000001"]), ["size", "source", "recorded"])
 
     def test_mistakes_are_errors(self):
         for bad in ({"printings": {"P000001": {**ENTRY, "size": "small"}}},
-                    {"printings": {"P000001": {**ENTRY, "size": "Standard"}}},
-                    {"printings": {"P000001": {"size": "mini", "source": "x"}}},
+                    {"printings": {"P000001": {**ENTRY, "size": "standard"}}},
+                    {"printings": {"P000001": {"size": "Mini", "source": "x"}}},
                     {"printings": {"P000001": {**ENTRY, "extra": 1}}},
                     {"printings": {"P000001": {**ENTRY, "source": " "}}},
                     {"printings": {"P000001": {**ENTRY, "recorded": "2026-13-01"}}},
                     {"printings": {"C000001": ENTRY}},
-                    {"printings": {"P000001": "mini"}},
+                    {"printings": {"P000001": "Mini"}},
                     {"printings": [], },
                     {"printings": {}, "cards": {}}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -67,19 +67,19 @@ class LoadTest(unittest.TestCase):
     def test_the_committed_file_loads_and_lists_only_standard_tokens(self):
         sizes = load_sizes(ROOT / "data" / "sizes.json")
         self.assertIn("P003080", sizes)                       # the Dust Foot Soldier
-        self.assertEqual({e["size"] for e in sizes.values()}, {"standard"})
+        self.assertEqual({e["size"] for e in sizes.values()}, {"Standard"})
 
 
 class RuleTest(unittest.TestCase):
     def test_tokens_are_mini_and_everything_else_standard(self):
-        self.assertEqual(default_size("Token"), "mini")
+        self.assertEqual(default_size("Token"), "Mini")
         for category in ("Spell", "Site", "Avatar", None):
-            self.assertEqual(default_size(category), "standard")
+            self.assertEqual(default_size(category), "Standard")
 
     def test_a_recorded_exception_wins(self):
         sizes = {"P000002": ENTRY}
-        self.assertEqual(size_of("P000002", "Token", sizes), "standard")
-        self.assertEqual(size_of("P000003", "Token", sizes), "mini")
+        self.assertEqual(size_of("P000002", "Token", sizes), "Standard")
+        self.assertEqual(size_of("P000003", "Token", sizes), "Mini")
 
 
 class ExportTest(unittest.TestCase):
@@ -87,29 +87,29 @@ class ExportTest(unittest.TestCase):
         con, tokens, others = token_fixture()
         printings = {p["printing_id"]: p for p in export(con, {})["printings"]}
         for pid in tokens:
-            self.assertEqual(printings[pid]["size"], "mini")
+            self.assertEqual(printings[pid]["size"], "Mini")
         for pid in others:
-            self.assertEqual(printings[pid]["size"], "standard")
+            self.assertEqual(printings[pid]["size"], "Standard")
         keys = list(printings[tokens[0]])
         self.assertEqual(keys[keys.index("finish") + 1], "size")
 
     def test_an_exception_makes_one_token_printing_standard(self):
         con, tokens, _ = token_fixture()
         printings = {p["printing_id"]: p for p in export(con, {tokens[0]: ENTRY})["printings"]}
-        self.assertEqual(printings[tokens[0]]["size"], "standard")
+        self.assertEqual(printings[tokens[0]]["size"], "Standard")
         for pid in tokens[1:]:
-            self.assertEqual(printings[pid]["size"], "mini")
+            self.assertEqual(printings[pid]["size"], "Mini")
 
 
 class CheckTest(unittest.TestCase):
     def test_an_exception_must_name_a_printing_and_depart_from_the_rule(self):
         con, tokens, others = token_fixture()
         errors = []
-        check_sizes(con, {tokens[0]: ENTRY, others[0]: {**ENTRY, "size": "mini"}}, errors)
+        check_sizes(con, {tokens[0]: ENTRY, others[0]: {**ENTRY, "size": "Mini"}}, errors)
         self.assertEqual(errors, [])
         check_sizes(con, {"P999999": ENTRY}, errors)
         check_sizes(con, {others[0]: ENTRY}, errors)                   # standard already
-        check_sizes(con, {tokens[0]: {**ENTRY, "size": "mini"}}, errors)  # mini already
+        check_sizes(con, {tokens[0]: {**ENTRY, "size": "Mini"}}, errors)  # mini already
         self.assertEqual(len(errors), 3)
         self.assertIn("not a printing", errors[0])
         self.assertIn("remove the entry", errors[1])
