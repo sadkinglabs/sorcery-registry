@@ -15,6 +15,7 @@ from .errata import load_errata, outdated_printings, unknown_printings
 from .images import load_images
 from .manual import load_released_with
 from .sets import is_release, load_sets
+from .sizes import load_sizes, size_of
 from .notes import load_notes
 from .db import (CARD_FIELDS, FACE_FIELDS, HISTORY_FIELDS, PRINTING_FACE_FIELDS,
                  PRINTING_FIELDS, decode_field, open_db)
@@ -170,11 +171,13 @@ def manual_of(row):
             "confirmed_at": row["confirmed_at"], "withdrawn": withdrawn}
 
 
-def build_export(con, images=None, errata=None, notes=None, released_with=None, set_kinds=None):
+def build_export(con, images=None, errata=None, notes=None, released_with=None, set_kinds=None,
+                 sizes=None):
     """The export, from the database plus data/images.json (what images the
     registry holds), data/errata.json (printed faces recorded by hand),
     data/notes.json (what the official API does not say about a record)
-    data/released-with.json (the release an official promo belongs to) and
+    data/released-with.json (the release an official promo belongs to),
+    data/sizes.json (printings whose size departs from the rule) and
     data/sets.json (what each set is) - registry-owned data kept in git,
     like overrides."""
     kinds = set_kinds if set_kinds is not None else load_sets()
@@ -184,6 +187,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
     # them: a consumer never has to ask whether the field is there.
     card_notes, printing_notes = notes.get("cards", {}), notes.get("printings", {})
     promo_releases = released_with if released_with is not None else load_released_with(kinds=kinds)
+    sizes = sizes if sizes is not None else load_sizes()
     # A textless promo shows no face, so no date can say whether it is
     # current: data/errata.json names such printings and they report null.
     errata = errata if errata is not None else load_errata()
@@ -298,6 +302,8 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
     # disagree with the card its codex_id points at.
     name_by_card = {row["card_id"]: row["name"]
                     for row in con.execute("SELECT card_id, name FROM cards")}
+    category_by_card = {row["card_id"]: row["category"]
+                        for row in con.execute("SELECT card_id, category FROM cards")}
     printings = []
     for row in con.execute("SELECT * FROM printings ORDER BY printing_id"):
         record = {"printing_id": format_printing_id(row["printing_id"]),
@@ -315,6 +321,11 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
                 else:
                     promo = promo_releases.get(record["printing_id"])
                     record["released_with"] = promo["set_code"] if promo else None
+            elif field == "finish":
+                # How big the card is: the rule by category, or the
+                # exception recorded by hand (data/sizes.json).
+                record["size"] = size_of(record["printing_id"],
+                                         category_by_card[row["card_id"]], sizes)
         record["back"] = _face(record["back"], PRINTING_FACE_FIELDS)
         record["printed_as_current"] = shows_current(row)
         record["retired_at"] = row["retired_at"]

@@ -807,6 +807,13 @@
             ],
             "description": "Observed values: Standard, Foil, Rainbow."
           },
+          "size": {
+            "enum": [
+              "standard",
+              "mini"
+            ],
+            "description": "How big the card is in the hand: standard, or mini (half size, as many tokens are printed). The official API does not say; the registry gives every printing of a Token mini and every other printing standard, and records each exception by hand with its source (data/sizes.json). The same token can come in both: the usual Foot Soldier is a mini, the Dust store version full size."
+          },
           "slug": {
             "type": "string",
             "description": "Current official API slug. Mutable - never key on it; resolve old ones via slug_history."
@@ -924,6 +931,7 @@
           "released_with",
           "product",
           "finish",
+          "size",
           "slug",
           "artist",
           "artist_slug",

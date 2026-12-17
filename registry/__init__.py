@@ -51,7 +51,11 @@ API slug demoted to an ordinary, mutable column.
 # v12: cards and printings carry notes - what the registry knows that the
 # official API does not say, each with its source and the day it was
 # recorded (data/notes.json), read at export time. No database change.
-SCHEMA_VERSION = 12
+# v13: printings carry size - "standard" or "mini", how big the card is.
+# The rule (a Token printing is mini, every other is standard) applies at
+# export time, and data/sizes.json records the exceptions, each with its
+# source. No database change beyond the version.
+SCHEMA_VERSION = 13
 API_URL = "https://api.sorcerytcg.com/api/cards"
 
 # Where the published records live. api_url on every record points at the

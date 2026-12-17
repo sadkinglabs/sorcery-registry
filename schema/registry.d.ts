@@ -322,6 +322,14 @@ export interface Printing {
   product: string | null;
   /** Observed values: Standard, Foil, Rainbow. */
   finish: string | null;
+  /**
+   * How big the card is in the hand: standard, or mini (half size, as many tokens are printed).
+   * The official API does not say; the registry gives every printing of a Token mini and every
+   * other printing standard, and records each exception by hand with its source (data/sizes.json).
+   * The same token can come in both: the usual Foot Soldier is a mini, the Dust store version full
+   * size.
+   */
+  size: "standard" | "mini";
   /** Current official API slug. Mutable - never key on it; resolve old ones via slug_history. */
   slug: string;
   /** The artist as credited; null when unrecorded. */

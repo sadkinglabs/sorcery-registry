@@ -1,0 +1,90 @@
+{
+  "_comment": "Printings whose size departs from the rule: a printing of a Token is mini, every other printing is standard. Keyed by printing_id; size is standard or mini. List only exceptions: an entry the rule already agrees with is refused. Sources name a place, never a person. See registry/sizes.py.",
+  "printings": {
+    "P002152": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002153": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002154": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002155": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002156": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002157": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002158": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002159": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P002160": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003059": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003060": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003077": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003078": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003079": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003080": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003081": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    },
+    "P003174": {
+      "size": "standard",
+      "source": "Confirmed by the registry owner, 2026-12-17.",
+      "recorded": "2026-12-17"
+    }
+  }
+}
