@@ -538,7 +538,7 @@ def build_server():
         (Booster, BoxTopper, Dust, OrganizedPlay, PreconstructedDeck, DraftKit,
         AlphaInvestments, WelcomeKit, Kickstarter, TeamCovenant, StarCityGames
         - case, spaces and underscores are ignored, so 'box topper' works);
-        finish is Standard, Foil or Rainbow; size is standard or mini (half
+        finish is Standard, Foil or Rainbow; size is Standard or Mini (half
         size, as many tokens are printed). Answers questions like 'what is
         in the Arthurian Legends box topper', 'which cards are sold as
         Dust' or 'which Foot Soldiers are minis' in one call."""

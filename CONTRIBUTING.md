@@ -183,7 +183,7 @@ Store-kit prize cards, Kickstarter pledge cards and curios were printed but are 
 - **Set codes.** A promo goes in the publisher's set `999` with the product it was distributed as (`OrganizedPlay`, `Kickstarter`). A printing upstream will never serve and that belongs to no set of theirs goes in a set of the registry's own, whose code is three capital letters (`CUR`, "Curios"), so it can never collide with a publisher's code. A set code must be classified in [`data/sets.json`](data/sets.json) before any entry uses it: a new set of ours gets `"kind": "registry"` there.
 - **`released_with`** names the set release a promo or curio belongs to, such as `002` for a Beta store-kit card. Leave it null for a printing in a set of kind `release`. For official promos, which the API serves under 999, record it in [`data/released-with.json`](data/released-with.json) instead, with a source.
 
-- **`size`** is not recorded here. A manual printing takes the rule like every other: `mini` for a `Token`, `standard` otherwise. An exception goes in [`data/sizes.json`](data/sizes.json).
+- **`size`** is not recorded here. A manual printing takes the rule like every other: `Mini` for a `Token`, `Standard` otherwise. An exception goes in [`data/sizes.json`](data/sizes.json).
 
 Then run:
 
@@ -238,7 +238,7 @@ The file is shape-checked on load, so a typo is an error rather than a silently 
 
 ## Card sizes
 
-Every printing carries `size`: `standard`, or `mini` for the half-size cards many tokens are printed on. The official API does not say which, so the registry applies a rule at export time: a printing of a card whose `category` is `Token` is `mini`, every other printing `standard`. [`data/sizes.json`](data/sizes.json) records the exceptions, keyed by `printing_id`, each as `{"size", "source", "recorded"}`. The Dust store Foot Soldiers, for example, are full size where the usual Foot Soldier is a mini.
+Every printing carries `size`: `Standard`, or `Mini` for the half-size cards many tokens are printed on. The official API does not say which, so the registry applies a rule at export time: a printing of a card whose `category` is `Token` is `Mini`, every other printing `Standard`. [`data/sizes.json`](data/sizes.json) records the exceptions, keyed by `printing_id`, each as `{"size", "source", "recorded"}`. The Dust store Foot Soldiers, for example, are full size where the usual Foot Soldier is a mini.
 
 - **List only exceptions.** An entry that says what the rule already says is refused, so the file stays a list of what is unusual.
 - **Sources name a place, never a person**, as for notes.

@@ -51,8 +51,8 @@ API slug demoted to an ordinary, mutable column.
 # v12: cards and printings carry notes - what the registry knows that the
 # official API does not say, each with its source and the day it was
 # recorded (data/notes.json), read at export time. No database change.
-# v13: printings carry size - "standard" or "mini", how big the card is.
-# The rule (a Token printing is mini, every other is standard) applies at
+# v13: printings carry size - "Standard" or "Mini", how big the card is.
+# The rule (a Token printing is Mini, every other is Standard) applies at
 # export time, and data/sizes.json records the exceptions, each with its
 # source. No database change beyond the version.
 SCHEMA_VERSION = 13
