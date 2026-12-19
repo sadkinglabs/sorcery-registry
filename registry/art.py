@@ -1,5 +1,6 @@
-"""Art for hand-recorded printings: images the registry holds because the
-owner supplied them, for printings the publisher's folder will never have.
+"""Art the owner supplies: images the registry holds for printings the
+publisher's folder will never have, and for the few official printings
+whose publisher image does not show the card as it was printed.
 
     python -m registry.art strip  FILE [FILE ...]
     python -m registry.art render [--work work/images]
@@ -19,12 +20,23 @@ converted to one of those first.
 
 Rules, enforced here and by the validator:
 
-- Art is only for printings recorded by hand: one whose export record
+- Art is for printings recorded by hand: one whose export record
   carries a manual block (origin "manual", or since confirmed upstream).
-  The publisher's image is the only image of an official printing.
+  The publisher's image is the only image of an official printing, with
+  one exception, decided per printing and face.
 - The publisher's image wins. When the folder starts serving a file for
   a hand-recorded printing, the image sync replaces the art, and `render`
   leaves it alone from then on.
+- A replacement is the exception to both. When the publisher's file for
+  an official printing does not show the card as printed (the Dust Store
+  Druid's file carries the wording the card had before it), a "replace"
+  entry in data/image-decisions.json names the printing, the faces, the
+  MD5 of each publisher file it replaces, and the reason. For those faces
+  the art is allowed, it wins, and the image sync leaves the publisher's
+  file unfetched. The entry must have its art file: a replacement never
+  leaves a face without an image. Say in the reason, and in a note on the
+  printing (data/notes.json), what the picture is - a photograph of the
+  card, or a reconstruction - because it is not the publisher's file.
 - No metadata. A phone photo carries EXIF - often the place it was taken
   - and the repository and the bucket are public. `check` refuses a file
   with EXIF, XMP or text chunks; `strip` rewrites one without them, with
@@ -52,7 +64,7 @@ import sys
 from pathlib import Path
 
 from .images import (BACK_SUFFIX, IMAGES_PATH, RENDITION_RECIPE, WORK_PATH, art_key, is_lowres,
-                     load_images, object_name, render, save_images)
+                     load_decisions, load_images, object_name, render, replaced_faces, save_images)
 
 ART_DIR = Path("art")
 ART_NAME = re.compile(r"^(?P<pid>P\d{6})(?P<back>" + re.escape(BACK_SUFFIX) + r")?"
@@ -120,12 +132,36 @@ def strip(data):
     return buffer.getvalue()
 
 
-def check_art(export, art_dir, errors):
+def _replacing(replacing):
+    """The replaced faces: as given, or read from data/image-decisions.json."""
+    return replaced_faces(load_decisions()) if replacing is None else set(replacing)
+
+
+def check_art(export, art_dir, errors, replacing=None):
     """The validator's view of the art directory: every file is named for a
-    printing recorded by hand (and a back only for a printing with a back
-    face), is an image of the kind its name says, is not too large, and
-    carries no metadata."""
+    printing recorded by hand, or for an official printing's face that
+    data/image-decisions.json replaces (and a back only for a printing
+    with a back face), is an image of the kind its name says, is not too
+    large, and carries no metadata. Every replaced face has its file.
+    `replacing` is {(printing id, face)}; None reads the decisions file."""
+    replacing = _replacing(replacing)
     by_id = {p["printing_id"]: p for p in export["printings"]}
+    present = {(match["pid"], "back" if match["back"] else "front")
+               for _, match in art_files(art_dir) if match is not None}
+    for pid, face in sorted(replacing):
+        printing = by_id.get(pid)
+        if printing is None:
+            errors.append(f"data/image-decisions.json: replace names {pid}, which is no printing")
+        elif printing.get("manual"):
+            errors.append(f"data/image-decisions.json: replace names {pid}, a printing recorded by "
+                          f"hand; its art needs no replacement decision")
+        elif face == "back" and printing.get("back") is None:
+            errors.append(f"data/image-decisions.json: replace names the back of {pid}, which has "
+                          f"no back face")
+        elif (pid, face) not in present:
+            errors.append(f"data/image-decisions.json: replace names {pid} {face}, but "
+                          f"{ART_DIR.as_posix()}/ has no file for it; a replacement never leaves a "
+                          f"face without an image")
     for path, match in art_files(art_dir):
         where = f"{source_name(path)}"
         if match is None:
@@ -136,9 +172,11 @@ def check_art(export, art_dir, errors):
         if printing is None:
             errors.append(f"{where}: no printing {match['pid']}")
             continue
-        if not printing.get("manual"):
+        if not printing.get("manual") \
+                and (match["pid"], "back" if match["back"] else "front") not in replacing:
             errors.append(f"{where}: {match['pid']} is an official printing; its only image is "
-                          f"the publisher's")
+                          f"the publisher's (unless data/image-decisions.json replaces this face, "
+                          f"with a reason)")
             continue
         if match["back"] and printing.get("back") is None:
             errors.append(f"{where}: {match['pid']} has no back face")
@@ -162,14 +200,17 @@ def check_art(export, art_dir, errors):
                           f"is published without metadata (python -m registry.art strip {where})")
 
 
-def check_held_art(export, images, errors):
-    """data/images.json may hold art only for printings recorded by hand."""
+def check_held_art(export, images, errors, replacing=None):
+    """data/images.json may hold art only for printings recorded by hand,
+    and for the faces data/image-decisions.json replaces."""
+    replacing = _replacing(replacing)
     by_id = {p["printing_id"]: p for p in export["printings"]}
     for pid, faces in images.get("printings", {}).items():
         for face, held in faces.items():
             if str(held.get("source", "")).startswith(f"{ART_DIR.as_posix()}/"):
                 printing = by_id.get(pid)
-                if printing is not None and not printing.get("manual"):
+                if printing is not None and not printing.get("manual") \
+                        and (pid, face) not in replacing:
                     errors.append(f"data/images.json: {pid} {face} is held from "
                                   f"{held['source']}, but {pid} is an official printing")
 
@@ -186,14 +227,19 @@ def _format(data):
         return _plain(image.format)
 
 
-def plan_render(export, images, art_dir=ART_DIR):
+def plan_render(export, images, art_dir=ART_DIR, replacing=None):
     """What `render` would do: (to_render, to_drop, left_alone).
 
     to_render   [(path, printing id, face)] - new art, changed art, or art
                 rendered under an older recipe
     to_drop     [(printing id, face)] - held from an art file that is gone
     left_alone  [(path, reason)] - art the publisher's image has replaced
+
+    A face data/image-decisions.json replaces is rendered over the
+    publisher's image; every other face the publisher's image holds is
+    left alone.
     """
+    replacing = _replacing(replacing)
     held_faces = images.get("printings", {})
     to_render, left_alone, present = [], [], set()
     for path, match in art_files(art_dir):
@@ -202,7 +248,7 @@ def plan_render(export, images, art_dir=ART_DIR):
         pid, face = match["pid"], "back" if match["back"] else "front"
         present.add((pid, face))
         held = held_faces.get(pid, {}).get(face)
-        if held and held.get("drive_id"):
+        if held and held.get("drive_id") and (pid, face) not in replacing:
             left_alone.append((path, "the publisher's image is held"))
             continue
         md5 = hashlib.md5(path.read_bytes()).hexdigest()

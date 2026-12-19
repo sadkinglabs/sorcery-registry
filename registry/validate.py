@@ -30,9 +30,11 @@ Checks, in order:
     data/released-with.json names only official promos.
 10. Every set is classified in data/sets.json (release, promo or
     registry), and a set of the registry's own holds only manual records.
-11. Every file in art/ is named for a printing recorded by hand, is the
-    image its name says, and carries no metadata; data/images.json holds
-    art only for such printings (registry/art.py).
+11. Every file in art/ is named for a printing recorded by hand, or for
+    an official printing's face that data/image-decisions.json replaces
+    with a reason, is the image its name says, and carries no metadata;
+    data/images.json holds art only for such printings and faces, and
+    every replaced face has its file (registry/art.py).
 12. Every unit (Minion or Avatar) face with an attack has a defense
     (registry/normalise.py fills the half upstream leaves out).
 13. Every entry in data/sizes.json names a printing that exists and

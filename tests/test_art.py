@@ -56,7 +56,7 @@ class ArtDirTest(unittest.TestCase):
 
     def errors(self):
         errors = []
-        check_art(EXPORT, self.art, errors)
+        check_art(EXPORT, self.art, errors, replacing=set())  # this fixture's world has no replacements
         return errors
 
 
@@ -168,6 +168,59 @@ class RenderTest(ArtDirTest):
         state["printings"]["P001700"] = {"front": {"key": "abc", "source": source_name("P001700.png")}}
         state["printings"]["P000001"] = {"front": {"key": "def", "drive_id": "d", "source": "001-x.png"}}
         self.assertEqual(plan_render(EXPORT, state, self.art), ([], [("P001700", "front")], []))
+
+
+class ReplacementTest(ArtDirTest):
+    """data/image-decisions.json may replace an official printing's face
+    with the owner's art: allowed only for the faces it names."""
+    EXPORT = {"printings": EXPORT["printings"] + [
+        {"printing_id": "P000002", "manual": None, "back": {"artist": "A"}}]}  # official, two faces
+
+    def check(self, replacing):
+        errors = []
+        check_art(self.EXPORT, self.art, errors, replacing=replacing)
+        return errors
+
+    def test_art_for_a_replaced_face_of_an_official_printing_passes(self):
+        self.put("P000002.png", picture())
+        self.assertEqual(self.check({("P000002", "front")}), [])
+        # Only the face named: the back is still the publisher's.
+        self.put("P000002-r.png", picture())
+        errors = self.check({("P000002", "front")})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("art/P000002-r.png: P000002 is an official printing", errors[0])
+        self.assertEqual(self.check({("P000002", "front"), ("P000002", "back")}), [])
+
+    def test_without_the_decision_an_official_printing_is_still_refused(self):
+        self.put("P000002.png", picture())
+        self.assertIn("is an official printing", self.check(set())[0])
+
+    def test_a_replacement_needs_its_file_and_a_real_official_face(self):
+        self.assertIn("has no file for it", self.check({("P000002", "front")})[0])
+        self.put("P000001-r.png", picture())
+        self.assertTrue(any("has no back face" in e for e in self.check({("P000001", "back")})))
+        self.assertTrue(any("is no printing" in e for e in self.check({("P009999", "front")})))
+        self.assertTrue(any("recorded by hand" in e for e in self.check({("P001700", "front")})))
+
+    def test_render_puts_replacing_art_over_the_publishers_image_only_where_decided(self):
+        path = self.put("P000002.png", picture())
+        state = {"recipe": RENDITION_RECIPE, "printings": {"P000002": {"front": {
+            "key": "a", "recipe": RENDITION_RECIPE, "source": "002-x-b-s.png", "drive_id": "d", "md5": "m"}}}}
+        self.assertEqual(plan_render(self.EXPORT, state, self.art, replacing=set()),
+                         ([], [], [(path, "the publisher's image is held")]))
+        to_render, to_drop, left = plan_render(self.EXPORT, state, self.art, replacing={("P000002", "front")})
+        self.assertEqual((to_render, to_drop, left), ([(path, "P000002", "front")], [], []))
+        render_one(path, "P000002", "front", Path(self.tmp.name) / "work", state, today="2026-12-19")
+        held = state["printings"]["P000002"]["front"]
+        self.assertEqual(held["source"], "art/P000002.png")
+        self.assertNotIn("drive_id", held)
+        # Rendered once: the next plan has nothing to do, and the held art passes the check.
+        self.assertEqual(plan_render(self.EXPORT, state, self.art, replacing={("P000002", "front")}), ([], [], []))
+        errors = []
+        check_held_art(self.EXPORT, state, errors, replacing={("P000002", "front")})
+        self.assertEqual(errors, [])
+        check_held_art(self.EXPORT, state, errors, replacing=set())
+        self.assertEqual(len(errors), 1)
 
 
 class HeldArtTest(unittest.TestCase):

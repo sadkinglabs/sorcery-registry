@@ -1,5 +1,5 @@
 {
-  "_comment": "Human decisions about files in the publisher's image folder that the naming rule cannot place. assign: file -> printing and face, with the reason. ignore: files that must not be used, with the reason. share: printing -> a file that belongs to another printing with the same art, for a printing the folder has no file for; the file keeps its own printing too, and the share yields when the folder serves a file of the printing's own. Every entry is an audit trail, like data/overrides.json.",
+  "_comment": "Human decisions about files in the publisher's image folder that the naming rule cannot place. assign: file -> printing and face, with the reason. ignore: files that must not be used, with the reason. share: printing -> a file that belongs to another printing with the same art, for a printing the folder has no file for; the file keeps its own printing too, and the share yields when the folder serves a file of the printing's own. Every entry is an audit trail, like data/overrides.json. replace: printing -> the owner's art in art/ in place of the publisher's file, for an official printing whose publisher file does not show the card as printed; publisher_md5 names, per face, the file it replaces, so the listing can say when the publisher changes it.",
   "assign": {
     "004-foot_soldiers-bt-s.png": {
       "printing_id": "P003076",
@@ -37,6 +37,15 @@
       "file": "006-savior-pd-s.png",
       "face": "front",
       "reason": "The publisher's folder has no file for this Dust promo, which was sold in the store only with a foil treatment. Its art is the Gothic preconstructed deck printing's (P002865), so that printing's file is shown: the picture is the standard-finish card, not a scan of the foil. Registry owner's decision, 2026-11-14."
+    }
+  },
+  "replace": {
+    "P001763": {
+      "publisher_md5": {
+        "front": "cb81d065f01c04923a30bf3d4a30c573",
+        "back": "ba7eea090b7321e518b59b6ec16a2a06"
+      },
+      "reason": "The publisher's files for the Dust Store Druid (999-druid-d-f.png and its reverse) show the wording the card had before it was reworded, the same as the Arthurian Legends box topper, while the printed Dust Store card carries the current wording. The art in art/ is a reconstruction, not a scan: the publisher's own image with the rules text retyped to the current wording, everything outside the rules box untouched. The front's wording and line breaks were checked against a photograph of the printed card; the back's line breaks are the registry's. Registry owner's decision, 2026-12-19."
     }
   }
 }

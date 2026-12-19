@@ -462,15 +462,17 @@
       "rules_text": "Tap → Play or draw a site. If you played a site and you don’t control Tawny, summon her there.\nTap → Summon Bruin here. Flip this card.",
       "back.rules_text": "Tap → Play or draw a site.\nWhenever an enemy enters a nearby site, it takes 1 damage."
     },
-    "current_since": "2026-09-15",
-    "current_printings": [],
+    "current_since": "2025-06-06",
+    "current_printings": [
+      "P001763"
+    ],
     "unknown_printings": [
       "P001764"
     ],
     "source": {
       "printing_id": "P001762"
     },
-    "reason": "The official API served this card's rules text prefixed UPDATED until its 2026 re-import, which dropped the marker but kept the revised text; no printing shows that text. Printed text transcribed from the served image of P001762 on 2026-09-15 (the Box Topper; the Dust printing P001763 reads the same, and the OP promo P001764 is textless). Every printing to date carries the printed text. Both faces are recorded: the API had also put the back's text on the front and left the back on its earlier wording, corrected the same day through data/overrides.json."
+    "reason": "The official API served this card's rules text prefixed UPDATED until its 2026 re-import, which dropped the marker but kept the revised text. Printed text transcribed from the served image of P001762 on 2026-09-15 (the Arthurian Legends Box Topper; the OP promo P001764 is textless). Both faces are recorded: the API had also put the back's text on the front and left the back on its earlier wording, corrected the same day through data/overrides.json. The Dust Store printing P001763 (released 2025-06-06) is the first to carry the current wording, so the current face is in force from its release. The publisher's image for P001763 still shows the earlier wording, which is why this entry first read it as printed with the old text; the front was confirmed against a photograph of the printed card, 2026-12-19, and the entry re-dated from 2026-09-15 that day (python -m registry.errata redate). The back is recorded as current on the registry owner's word."
   },
   {
     "codex_id": "C000483",
