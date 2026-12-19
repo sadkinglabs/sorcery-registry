@@ -29,6 +29,13 @@ it: a reprint that kept the old text. The validator checks that the
 file and the history agree, that current_since really separates the
 printings listed as current from the rest, and that no "card" row exists
 without an entry. Like data/overrides.json, every entry carries a reason.
+
+`apply` never moves a recorded date. When current_since itself was wrong -
+a printing turns out to have carried the current face earlier than the
+entry said - correct the date and the printing lists in the file, then
+run `python -m registry.errata redate C000459`: it moves the boundary
+between the printed face and the current face to the file's date, for
+that one card, and only while its history is exactly those two faces.
 """
 
 import argparse
@@ -190,6 +197,37 @@ def apply_errata(con, entries, log=print):
     return {"applied": applied, "corrected": corrected, "unchanged": unchanged}
 
 
+def redate(con, entry, log=print):
+    """Move the day the current face took over to the entry's
+    current_since. The deliberate counterpart of apply's refusal: for one
+    named card, when the date in the file was corrected because the
+    evidence changed (a printing found to carry the current face earlier).
+    Only while the history is exactly the printed face followed by the
+    current face, so nothing the registry observed is rewritten: both
+    dates are the registry's reading of the printings, never a sync's."""
+    codex = entry["codex_id"]
+    card_id = id_number(codex)
+    rows = _history(con, card_id)
+    recorded = [r for r in rows if r["source"] == "card"]
+    open_rows = [r for r in rows if r["valid_to"] is None]
+    if len(rows) != 2 or len(recorded) != 1 or len(open_rows) != 1 \
+            or recorded[0]["valid_to"] != open_rows[0]["valid_from"]:
+        raise ValueError(f"{codex}: its history is not exactly a printed face followed by the "
+                         f"current face; a date is moved only between those two")
+    since, was = entry["current_since"], recorded[0]["valid_to"]
+    if since == was:
+        log(f"{codex}: current face already from {since}")
+        return False
+    if since <= recorded[0]["valid_from"]:
+        raise ValueError(f"{codex}: current_since {since} must be after the printed face first "
+                         f"reached the public ({recorded[0]['valid_from']})")
+    con.execute("UPDATE card_history SET valid_to = ? WHERE rowid = ?", (since, recorded[0]["rowid"]))
+    con.execute("UPDATE card_history SET valid_from = ? WHERE rowid = ?", (since, open_rows[0]["rowid"]))
+    con.commit()
+    log(f"{codex}: current face from {since} (was {was})")
+    return True
+
+
 def unknown_printings(entries):
     """Printings that show no face at all - a textless promo - whose
     printed_as_current is null rather than a date's verdict."""
@@ -264,12 +302,22 @@ def check_errata(con, entries, errors):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Record printed faces from data/errata.json.")
-    parser.add_argument("command", choices=["apply", "check"])
+    parser.add_argument("command", choices=["apply", "check", "redate"])
+    parser.add_argument("codex_id", nargs="?", help="redate: the one card whose date moves")
     parser.add_argument("--db", default="registry.sqlite")
     parser.add_argument("--errata", default=str(ERRATA_PATH))
     args = parser.parse_args(argv)
     entries = load_errata(args.errata)
     con = open_db(args.db)
+    if args.command == "redate":
+        entry = next((e for e in entries if e["codex_id"] == args.codex_id), None)
+        if entry is None:
+            sys.exit(f"redate needs the codex_id of a card with an entry in {args.errata}")
+        try:
+            redate(con, entry)
+        except ValueError as error:
+            sys.exit(f"error: {error}")
+        return 0
     if args.command == "apply":
         counts = apply_errata(con, entries)
         print(f"{counts['applied']} recorded, {counts['corrected']} corrected, "

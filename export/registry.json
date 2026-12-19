@@ -23647,14 +23647,14 @@
         "P001763",
         "P001764"
       ],
-      "default_printing_id": "P001762",
+      "default_printing_id": "P001763",
       "api_url": "https://api.kairosarchive.net/v3/cards/C000459.json",
       "kairos_url": "https://kairosarchive.net/cards/C000459",
       "image_urls": {
-        "small": "https://api.kairosarchive.net/images/P001762.0057ae85dc7d.small.webp",
-        "normal": "https://api.kairosarchive.net/images/P001762.0057ae85dc7d.normal.webp",
-        "large": "https://api.kairosarchive.net/images/P001762.0057ae85dc7d.large.webp",
-        "original": "https://api.kairosarchive.net/images/P001762.0057ae85dc7d.original.png"
+        "small": "https://api.kairosarchive.net/images/P001763.4633486d139a.small.webp",
+        "normal": "https://api.kairosarchive.net/images/P001763.4633486d139a.normal.webp",
+        "large": "https://api.kairosarchive.net/images/P001763.4633486d139a.large.webp",
+        "original": "https://api.kairosarchive.net/images/P001763.4633486d139a.original.png"
       },
       "image_status": "lowres",
       "origin": "api",
@@ -116641,7 +116641,7 @@
         }
       },
       "image_hash": "4633486d139a",
-      "printed_as_current": false,
+      "printed_as_current": true,
       "retired_at": null,
       "api_url": "https://api.kairosarchive.net/v3/printings/P001763.json",
       "kairos_url": "https://kairosarchive.net/printings/P001763",
@@ -116654,7 +116654,13 @@
       "image_status": "lowres",
       "origin": "api",
       "manual": null,
-      "notes": []
+      "notes": [
+        {
+          "text": "The image shown is a reconstruction, not the publisher's file or a scan. The publisher's image for this printing shows the wording the card had before it was reworded; the printed card carries the current wording. The registry retyped the rules text on the publisher's image and changed nothing else.",
+          "source": "Registry reconstruction from the publisher's image; front wording checked against a photograph of the printed card",
+          "recorded": "2026-12-19"
+        }
+      ]
     },
     {
       "printing_id": "P001764",
@@ -205177,7 +205183,7 @@
     {
       "codex_id": "C000459",
       "valid_from": "2024-10-04",
-      "valid_to": "2026-09-15",
+      "valid_to": "2025-06-06",
       "source": "card",
       "type": "Avatar",
       "category": "Avatar",
@@ -205224,7 +205230,7 @@
     },
     {
       "codex_id": "C000459",
-      "valid_from": "2026-09-15",
+      "valid_from": "2025-06-06",
       "valid_to": null,
       "source": "api",
       "type": "Avatar",

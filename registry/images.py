@@ -331,7 +331,7 @@ def file_key(name):
 def load_decisions(path=DECISIONS_PATH):
     path = Path(path)
     if not path.exists():
-        return {"assign": {}, "ignore": {}, "share": {}}
+        return {"assign": {}, "ignore": {}, "share": {}, "replace": {}}
     doc = json.loads(path.read_text(encoding="utf-8"))
     for name, entry in doc.get("assign", {}).items():
         if entry.get("face") not in ("front", "back") or not entry.get("printing_id") \
@@ -341,8 +341,21 @@ def load_decisions(path=DECISIONS_PATH):
         if entry.get("face") not in ("front", "back") or not entry.get("file") \
                 or not entry.get("reason"):
             raise ValueError(f"image share for {printing_id!r} needs file, face and reason")
+    for printing_id, entry in doc.get("replace", {}).items():
+        md5s = entry.get("publisher_md5")
+        if not isinstance(md5s, dict) or not md5s or set(md5s) - {"front", "back"} \
+                or not all(isinstance(v, str) and v for v in md5s.values()) or not entry.get("reason"):
+            raise ValueError(f"image replacement for {printing_id!r} needs publisher_md5 (the MD5 of "
+                             f"the publisher's file it replaces, per face: front, back) and a reason")
     return {"assign": doc.get("assign", {}), "ignore": doc.get("ignore", {}),
-            "share": doc.get("share", {})}
+            "share": doc.get("share", {}), "replace": doc.get("replace", {})}
+
+
+def replaced_faces(decisions):
+    """{(printing id, face)} whose image is the owner's art by decision
+    (data/image-decisions.json, "replace"), in place of the publisher's."""
+    return {(printing_id, face) for printing_id, entry in (decisions or {}).get("replace", {}).items()
+            for face in entry["publisher_md5"]}
 
 
 def map_listing(files, export, decisions=None):
@@ -357,11 +370,22 @@ def map_listing(files, export, decisions=None):
     another printing with the same art: the file keeps its own printing
     and is mapped a second time. A share yields the moment the publisher
     serves a file of the printing's own, and one that cannot be applied
-    (no such printing, no such file) is reported, never dropped quietly."""
-    decisions = {"assign": {}, "ignore": {}, "share": {}, **(decisions or {})}
+    (no such printing, no such file) is reported, never dropped quietly.
+
+    A replacement (data/image-decisions.json, "replace", keyed by the
+    printing) says the image of an official printing's face is the owner's
+    art in art/, because the publisher's file does not show the card as it
+    was printed. The publisher's file for that face is then left where it
+    is: listed under "replaced", never fetched, so a sync cannot put it
+    back. The decision records the MD5 of the file it replaces; when the
+    folder serves different bytes, the listing says so, because the
+    publisher may have corrected the image and the replacement may be due
+    for removal."""
+    decisions = {"assign": {}, "ignore": {}, "share": {}, "replace": {}, **(decisions or {})}
+    replacing = replaced_faces(decisions)
     owners, current = slug_owners(export)
     has_back = {p["printing_id"]: p.get("back") is not None for p in export["printings"]}
-    mapped, unmapped, ignored = [], [], []
+    mapped, unmapped, ignored, replaced = [], [], [], []
     claims = {}
     for entry in files:
         record = dict(entry)
@@ -391,6 +415,13 @@ def map_listing(files, export, decisions=None):
         record["face"] = face
         record["slug"] = slug
         record["slug_is_current"] = current.get(printing_id) == slug
+        if (printing_id, face) in replacing:
+            decision = decisions["replace"][printing_id]
+            record["decided"] = decision["reason"]
+            record["changed"] = entry.get("md5") != decision["publisher_md5"][face]
+            replaced.append(record)
+            claims.setdefault((printing_id, face), []).append(name)
+            continue
         mapped.append(record)
         claims.setdefault((printing_id, face), []).append(name)
     by_name = {entry["name"]: entry for entry in files}
@@ -419,7 +450,7 @@ def map_listing(files, export, decisions=None):
     missing = sorted(pid for pid in current if pid not in covered)
     backs_missing = sorted(pid for pid, back in has_back.items()
                            if back and (pid, "back") not in claims)
-    return {"mapped": mapped, "unmapped": unmapped, "ignored": ignored,
+    return {"mapped": mapped, "unmapped": unmapped, "ignored": ignored, "replaced": replaced,
             "duplicates": duplicates, "printings_without_file": missing,
             "backs_without_file": backs_missing,
             "shares_superseded": shares_superseded, "shares_unapplied": shares_unapplied}
@@ -448,6 +479,9 @@ def summarize(files, mapping):
         "backs_without_file": len(mapping.get("backs_without_file", [])),
         "ignored": len(mapping.get("ignored", [])),
         "shared": sum(1 for m in mapping["mapped"] if m.get("shared")),
+        "replaced": len(mapping.get("replaced", [])),
+        "replaced_changed": [f"{r['printing_id']} {r['face']} ({r['name']})"
+                             for r in mapping.get("replaced", []) if r.get("changed")],
         "shares_superseded": [f"{s['printing_id']} (the folder now has {s['own_file']})"
                               for s in mapping.get("shares_superseded", [])],
         "shares_unapplied": [f"{s['printing_id']} <- {s['file']}: {s['why']}"
@@ -476,6 +510,11 @@ def listing_warnings(summary):
     if summary.get("shares_unapplied"):
         warnings.append("an image share in data/image-decisions.json cannot be applied: "
                         + "; ".join(summary["shares_unapplied"]))
+    if summary.get("replaced_changed"):
+        warnings.append("the publisher's file changed for a face whose image is replaced by the "
+                        "owner's art; look at it, and if it now shows the printed card, remove the "
+                        "replacement from data/image-decisions.json and the file from art/: "
+                        + ", ".join(summary["replaced_changed"]))
     if summary["mapped_to_superseded_slug"]:
         warnings.append(f"{summary['mapped_to_superseded_slug']} file(s) are named by a slug the "
                         f"API no longer uses; the folder lags the API (harmless, resolved through slug_history)")
@@ -492,6 +531,7 @@ def render_summary(summary):
     lines.append(f"mapped to a printing: {summary['mapped']} "
                  f"({summary['mapped_to_superseded_slug']} via a superseded slug); "
                  f"unmapped: {summary['unmapped']}; ignored by decision: {summary['ignored']}; "
+                 f"replaced by the owner's art: {summary.get('replaced', 0)}; "
                  f"faces claimed twice: {summary['faces_claimed_twice']}; printings without "
                  f"a file: {summary['printings_without_file']}; back faces without a file: "
                  f"{summary['backs_without_file']}")

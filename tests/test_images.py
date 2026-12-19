@@ -181,6 +181,44 @@ class DecisionsAndFacesTest(unittest.TestCase):
         self.assertEqual(mapping["unmapped"], [])
         self.assertEqual(mapping["backs_without_file"], ["P000009"])
 
+    REPLACE = {"replace": {"P000009": {"publisher_md5": {"front": "m1"}, "reason": "the file shows the old wording"}}}
+
+    def test_a_replaced_face_is_never_fetched_and_a_changed_file_is_reported(self):
+        from registry.images import listing_warnings, plan_fetch, summarize
+        files = [{"name": "004-druid-bt-s.png", "path": "", "id": "d1", "md5": "m1", "mime_type": "image/png"},
+                 {"name": "004-druid-bt-s-r.png", "path": "", "id": "d2", "md5": "m2", "mime_type": "image/png"}]
+        mapping = map_listing(files, self.EXPORT, self.REPLACE)
+        # The front is the owner's art by decision; only the back is the publisher's to fetch.
+        self.assertEqual([(m["printing_id"], m["face"]) for m in mapping["mapped"]], [("P000009", "back")])
+        self.assertEqual([(r["name"], r["changed"]) for r in mapping["replaced"]], [("004-druid-bt-s.png", False)])
+        self.assertEqual([e["name"] for e in plan_fetch(mapping, {"recipe": 1, "printings": {}})],
+                         ["004-druid-bt-s-r.png"])
+        self.assertEqual(mapping["unmapped"], [])
+        self.assertNotIn("P000009", mapping["printings_without_file"])
+        summary = summarize(files, mapping)
+        self.assertEqual((summary["replaced"], summary["replaced_changed"]), (1, []))
+        self.assertFalse(any("replaced" in w for w in listing_warnings(summary)))
+        # The publisher serves new bytes for that face: someone must look.
+        files[0]["md5"] = "m9"
+        mapping = map_listing(files, self.EXPORT, self.REPLACE)
+        self.assertTrue(mapping["replaced"][0]["changed"])
+        warnings = listing_warnings(summarize(files, mapping))
+        self.assertTrue(any("P000009 front (004-druid-bt-s.png)" in w for w in warnings))
+
+    def test_a_replacement_decision_needs_the_md5_it_replaces_and_a_reason(self):
+        import json as _json, tempfile
+        from pathlib import Path
+        from registry.images import load_decisions, replaced_faces
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "d.json"
+            path.write_text(_json.dumps(self.REPLACE), encoding="utf-8")
+            self.assertEqual(replaced_faces(load_decisions(path)), {("P000009", "front")})
+            for broken in ({"reason": "x"}, {"publisher_md5": {"front": "m"}},
+                           {"publisher_md5": {"side": "m"}, "reason": "x"}, {"publisher_md5": {}, "reason": "x"}):
+                path.write_text(_json.dumps({"replace": {"P000009": broken}}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_decisions(path)
+
     SHARE = {"share": {"P000001": {"file": "004-druid-bt-s.png", "face": "front", "reason": "same art"}}}
 
     def test_a_share_maps_the_file_a_second_time_and_keeps_its_own_printing(self):

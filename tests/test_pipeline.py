@@ -852,6 +852,47 @@ class ErrataTest(unittest.TestCase):
         self.assertEqual(counts, {"applied": 0, "corrected": 0, "unchanged": 1})
         self.assertEqual(len(self.wizard(build_export(con))[1]), 2)
 
+    def test_redate_moves_the_boundary_for_one_card_and_apply_never_does(self):
+        from registry.errata import apply_errata, check_errata, redate
+        raw = copy.deepcopy(RAW_API)
+        raw[0]["printings"].append(upstream_printing("004-apprentice_wizard-p-s", "Arthurian", "004", "2024-10-04"))
+        con = open_db(":memory:")
+        init_db(con)
+        apply_plan(con, diff(load_registry_state(con), build_snapshot(raw)), "2026-08-19")
+        card, _, prints = self.wizard(build_export(con))
+        apply_errata(con, [self.entry(card["codex_id"])], log=lambda *a: None)
+        earliest = min(p["released_at"] for p in prints)
+        latest = max(prints, key=lambda p: p["released_at"])
+        self.assertGreater(latest["released_at"], earliest)
+        # The latest printing turns out to carry the current text: the date
+        # moves back to its release, and the file lists it as current.
+        corrected = self.entry(card["codex_id"], current_since=latest["released_at"],
+                               current_printings=[latest["printing_id"]])
+        with self.assertRaises(ValueError):  # apply refuses a date that differs from the record
+            apply_errata(con, [corrected], log=lambda *a: None)
+        self.assertTrue(redate(con, corrected, log=lambda *a: None))
+        card, rows, prints = self.wizard(build_export(con, errata=[corrected]))
+        self.assertEqual([(r["valid_from"], r["valid_to"], r["source"]) for r in rows], [
+            (earliest, latest["released_at"], "card"), (latest["released_at"], None, "api")])
+        shown = {p["printing_id"]: p["printed_as_current"] for p in prints}
+        self.assertTrue(shown[latest["printing_id"]])
+        self.assertTrue(all(v is False for pid, v in shown.items()
+                            if next(p for p in prints if p["printing_id"] == pid)["released_at"] < latest["released_at"]))
+        errors = []
+        check_errata(con, [corrected], errors)
+        self.assertEqual(errors, [])
+        # Again changes nothing; a date before the printed face reached the public is refused.
+        self.assertFalse(redate(con, corrected, log=lambda *a: None))
+        with self.assertRaises(ValueError):
+            redate(con, self.entry(card["codex_id"], current_since=earliest), log=lambda *a: None)
+
+    def test_redate_refuses_a_card_without_a_recorded_printed_face(self):
+        from registry.errata import redate
+        con = self.populated()
+        card, _, _ = self.wizard(build_export(con))
+        with self.assertRaises(ValueError):
+            redate(con, self.entry(card["codex_id"]), log=lambda *a: None)
+
     def test_a_reprint_with_the_current_text_is_listed_and_stays_current(self):
         from registry.errata import apply_errata, check_errata
         from registry.export import printed_as_current
