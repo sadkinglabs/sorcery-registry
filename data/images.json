@@ -35261,40 +35261,38 @@
     },
     "P001763": {
       "front": {
-        "key": "4633486d139a",
+        "key": "4e54ef7051a7",
         "recipe": 1,
-        "source": "999-druid-d-f.png",
-        "drive_id": "1kIVjULMlRQaf9Bs33GsfWSSv1rmDaIjc",
-        "md5": "cb81d065f01c04923a30bf3d4a30c573",
+        "source": "art/P001763.png",
+        "md5": "963de2a1efcaa2f32b61ffed4dc97291",
         "width": 380,
         "height": 531,
         "lowres": true,
         "original_ext": "png",
         "objects": {
-          "small": 10186,
-          "normal": 71976,
-          "large": 106200,
-          "original": 448940
+          "original": 452852,
+          "small": 10086,
+          "normal": 69884,
+          "large": 99880
         },
-        "fetched": "2026-09-14"
+        "fetched": "2026-12-19"
       },
       "back": {
-        "key": "76bda36b60ab",
+        "key": "0f980a93214c",
         "recipe": 1,
-        "source": "999-druid-d-f-r.png",
-        "drive_id": "1uvHt1Y0pildrurEhnz49Wb1iTvTWAy10",
-        "md5": "ba7eea090b7321e518b59b6ec16a2a06",
+        "source": "art/P001763-r.png",
+        "md5": "6796aa1c4bf9a09fd28dde5d464ed84e",
         "width": 380,
         "height": 531,
         "lowres": true,
         "original_ext": "png",
         "objects": {
-          "small": 11490,
-          "normal": 81450,
-          "large": 118656,
-          "original": 460064
+          "original": 470462,
+          "small": 11574,
+          "normal": 81014,
+          "large": 118328
         },
-        "fetched": "2026-09-14"
+        "fetched": "2026-12-19"
       }
     },
     "P001764": {
