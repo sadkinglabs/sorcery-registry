@@ -23651,10 +23651,10 @@
       "api_url": "https://api.kairosarchive.net/v3/cards/C000459.json",
       "kairos_url": "https://kairosarchive.net/cards/C000459",
       "image_urls": {
-        "small": "https://api.kairosarchive.net/images/P001763.4633486d139a.small.webp",
-        "normal": "https://api.kairosarchive.net/images/P001763.4633486d139a.normal.webp",
-        "large": "https://api.kairosarchive.net/images/P001763.4633486d139a.large.webp",
-        "original": "https://api.kairosarchive.net/images/P001763.4633486d139a.original.png"
+        "small": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.small.webp",
+        "normal": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.normal.webp",
+        "large": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.large.webp",
+        "original": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.original.png"
       },
       "image_status": "lowres",
       "origin": "api",
@@ -116634,22 +116634,22 @@
         "flavour_text": null,
         "typeline": "Your Avatar is a force of nature!",
         "image_urls": {
-          "small": "https://api.kairosarchive.net/images/P001763.76bda36b60ab.back.small.webp",
-          "normal": "https://api.kairosarchive.net/images/P001763.76bda36b60ab.back.normal.webp",
-          "large": "https://api.kairosarchive.net/images/P001763.76bda36b60ab.back.large.webp",
-          "original": "https://api.kairosarchive.net/images/P001763.76bda36b60ab.back.original.png"
+          "small": "https://api.kairosarchive.net/images/P001763.0f980a93214c.back.small.webp",
+          "normal": "https://api.kairosarchive.net/images/P001763.0f980a93214c.back.normal.webp",
+          "large": "https://api.kairosarchive.net/images/P001763.0f980a93214c.back.large.webp",
+          "original": "https://api.kairosarchive.net/images/P001763.0f980a93214c.back.original.png"
         }
       },
-      "image_hash": "4633486d139a",
+      "image_hash": "4e54ef7051a7",
       "printed_as_current": true,
       "retired_at": null,
       "api_url": "https://api.kairosarchive.net/v3/printings/P001763.json",
       "kairos_url": "https://kairosarchive.net/printings/P001763",
       "image_urls": {
-        "small": "https://api.kairosarchive.net/images/P001763.4633486d139a.small.webp",
-        "normal": "https://api.kairosarchive.net/images/P001763.4633486d139a.normal.webp",
-        "large": "https://api.kairosarchive.net/images/P001763.4633486d139a.large.webp",
-        "original": "https://api.kairosarchive.net/images/P001763.4633486d139a.original.png"
+        "small": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.small.webp",
+        "normal": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.normal.webp",
+        "large": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.large.webp",
+        "original": "https://api.kairosarchive.net/images/P001763.4e54ef7051a7.original.png"
       },
       "image_status": "lowres",
       "origin": "api",
