@@ -178,7 +178,9 @@
       "card_name": "Winter River"
     },
     "set_fields": {
-      "subtypes": ["River"]
+      "subtypes": [
+        "River"
+      ]
     },
     "reason": "API data error: from the Frost Mage vs Lavamancer sync (2026-11-13) upstream serves Winter River with no subtypes, dropping the River it served before. Winter River is a River. Confirmed by the registry owner, 2026-11-14."
   },
@@ -240,5 +242,15 @@
     },
     "retroactive": true,
     "reason": "API data error: upstream serves A Yeti So Shy (Frost Mage Vs. Lavamancer, set 008) with cost 3. The printed card (P003097) costs 4, with two air thresholds and power 4. Retroactive because the card never changed, only the record was wrong. Confirmed by the registry owner, 2026-11-30."
+  },
+  {
+    "match": {
+      "card_name": "Pathfinder"
+    },
+    "set_fields": {
+      "rules_text": "Your atlas can’t contain duplicates. Draw no sites during setup.\nTap → Reveal and play the topmost site of your atlas to an adjacent void or Rubble and move there."
+    },
+    "retroactive": true,
+    "reason": "API data error: upstream serves Pathfinder with its Alpha wording (\"Tap → If able, play the topmost site of your atlas to an adjacent location and move there.\"). The card was reworded for Beta and the Beta text is the current one, as the Beta printing P001624 shows. Retroactive because the current text has been the Beta wording since before the registry began recording; only the record was wrong. The Alpha wording is recorded as the printed face in data/errata.json. Supplied by the registry owner, 2026-12-19; checked against the served images of P001622 and P001624."
   }
 ]
