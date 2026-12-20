@@ -42,6 +42,11 @@ class LoadTest(unittest.TestCase):
             path.write_text(json.dumps({"sets": entries}), encoding="utf-8")
             self.assertEqual(load_set_metadata(path), entries)
 
+    def test_unmarked_defaults(self):
+        metadata = load_set_metadata()
+        for code in ("005", "999"):
+            self.assertEqual(metadata[code]["symbol"], "absent")
+
     def test_invalid_symbols_are_rejected(self):
         for value in ("unknown", "@", "", " ", " @", "@ ", "a\nb", 3, False, [], {}):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "symbol"):
@@ -82,6 +87,12 @@ class SymbolTest(unittest.TestCase):
         self.assertEqual(load_overrides(self.path), [correction])
         self.assertEqual(read_overrides(self.path).symbols, {"P000001": "beta"})
 
+    def test_unmarked_and_unknown_are_distinct_overrides(self):
+        for value in ("absent", None):
+            entry = dict(self.override, set_fields={"symbol": value})
+            self.path.write_text(json.dumps([entry]), encoding="utf-8")
+            self.assertEqual(read_overrides(self.path).symbols, {"P000001": value})
+
     def test_invalid_overrides(self):
         for entries in ([self.override, self.override], [dict(self.override, reason=" ")],
                         [dict(self.override, match={"printing_id": "P1"})],
@@ -99,7 +110,7 @@ class SymbolTest(unittest.TestCase):
         original = next(p for p in base["printings"] if p["set_code"] == "001")
         self.assertEqual(original["symbol"], "alpha")
         pid = original["printing_id"]
-        for mark in ("beta", None):
+        for mark in ("beta", "absent", None):
             result = build_export(con, symbol_overrides={pid: mark})
             self.assertEqual(result["sets"], base["sets"])
             self.assertEqual(result["printings"], [dict(p, symbol=mark) if p == original else p

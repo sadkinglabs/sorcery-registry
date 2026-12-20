@@ -15,6 +15,7 @@ a set is must be recorded, like every other registry-owned fact:
               will never serve (CUR, the curios)
 
 The export publishes kind and a nullable symbol identifier on every set.
+"absent" means the printing has no mark. Null means the mark is unknown.
 Release rules still depend on kind alone. The validator refuses a
 set the file does not classify, so a new set from upstream stops the
 release until a person says what it is.
@@ -45,7 +46,7 @@ CURIO_SUFFIX = " (Curio)"
 
 
 SYMBOLS = ("alpha", "beta", "arthurian_legends", "gothic", "frost_mage_vs_lavamancer",
-           "team_covenant", "baldassares_travels")
+           "team_covenant", "baldassares_travels", "absent")
 
 
 def check_symbol(value, where):

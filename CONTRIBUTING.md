@@ -225,13 +225,13 @@ A set code is a label, never a number, so nothing is read from it. [`data/sets.j
 - `promo` is the publisher's bucket for promos, `999`. Its printings came out with many releases, and each one's release is recorded per printing.
 - `registry` is a set of the registry's own, for printings the official API will never serve. Its code is three capital letters, so it can never collide with a publisher's.
 
-Record the default mark as `symbol` alongside `kind` in `data/sets.json`. Use a lower-case snake_case identifier from the schema's `setSymbol` definition, or `null` for no mark. For a printing that departs from its set default, add a separate entry to `data/overrides.json`:
+Record the default mark as `symbol` alongside `kind` in `data/sets.json`. Use a lower-case snake_case identifier from the schema's `setSymbol` definition, or `"absent"` for no mark. If the default is unknown, use `null` or omit the set field. For a printing that departs from its set default, add a separate entry to `data/overrides.json`:
 
 ```json
 {"match": {"printing_id": "P003090"}, "set_fields": {"symbol": "beta"}, "reason": "The printing bears the Beta mark."}
 ```
 
-A printing ID selects a symbol exception at export time. Keep API corrections in their own entries matched by card name. An explicit `null` clears an inherited mark. Remove the entry to restore inheritance. Duplicate, unknown and redundant printing exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
+A printing ID selects a symbol exception at export time. Keep API corrections in their own entries matched by card name. Use `"absent"` for a printing known to have no mark. An explicit `null` overrides the default with an unknown mark. Remove the entry to restore inheritance. Duplicate, unknown and redundant printing exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
 
 When a sync brings a set the file does not list, the validator fails until you add it with its kind. That is deliberate: a new code could be a new release or a new promo bucket, and only a person can say which.
 

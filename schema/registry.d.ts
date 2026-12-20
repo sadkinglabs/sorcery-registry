@@ -7,8 +7,8 @@
 // today. Objects declare no index signature: the schema allows no
 // fields beyond the ones listed.
 
-/** Identifier of the printed set mark, or null for no mark. */
-export type SetSymbol = "alpha" | "beta" | "arthurian_legends" | "gothic" | "frost_mage_vs_lavamancer" | "team_covenant" | "baldassares_travels" | null;
+/** Identifier of the printed set mark. 'absent' means no mark, null means unknown. */
+export type SetSymbol = "alpha" | "beta" | "arthurian_legends" | "gothic" | "frost_mage_vs_lavamancer" | "team_covenant" | "baldassares_travels" | "absent" | null;
 
 /** Permanent card-level id, shared by every printing of the card. */
 export type CodexId = string;
@@ -215,7 +215,10 @@ export interface RegistrySet {
   cards: number;
   /** Printings in the set. */
   printings: number;
-  /** Default mark for printings of this set. Null for no default mark. */
+  /**
+   * Default mark for printings of this set. Use 'absent' for unmarked printings and null for an
+   * unknown default.
+   */
   symbol: SetSymbol;
   /**
    * What the set is, as the registry records it (data/sets.json); never read from the code.

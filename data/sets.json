@@ -4,10 +4,10 @@
     "001": {"kind": "release", "symbol": "alpha"},
     "002": {"kind": "release", "symbol": "beta"},
     "004": {"kind": "release", "symbol": "arthurian_legends"},
-    "005": {"kind": "release", "symbol": null},
+    "005": {"kind": "release", "symbol": "absent"},
     "006": {"kind": "release", "symbol": "gothic"},
     "008": {"kind": "release", "symbol": "frost_mage_vs_lavamancer"},
-    "999": {"kind": "promo", "symbol": null},
+    "999": {"kind": "promo", "symbol": "absent"},
     "CUR": {"kind": "registry", "symbol": null}
   }
 }

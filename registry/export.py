@@ -318,7 +318,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
         for field in PRINTING_FIELDS:
             record[field] = decode_field(field, row[field])
             if field == "set_code":
-                # Explicit null suppresses a mark, absence inherits the set default.
+                # Only a missing override inherits. Null means unknown, "absent" means unmarked.
                 record["symbol"] = symbol_overrides.get(record["printing_id"], defaults.get(row[field]))
             elif field == "released_at":
                 # The set release this printing belongs to: its own set's,
