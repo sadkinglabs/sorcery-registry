@@ -35,13 +35,13 @@ from .diff import diff, is_noop, summarise
 from .export import write_export
 from .ids import id_number
 from .fetch import apply_overrides, build_snapshot, fetch_api, load_api_file, load_overrides
-from .overrides import OVERRIDES_PATH
 from .normalise import fill_unit_defense, report
 
 PENDING_PATH = Path("review") / "pending.json"
 DECISIONS_PATH = Path("review") / "decisions.json"
 ARCHIVE_DIR = Path("review") / "archive"
 SNAPSHOT_PATH = Path("review") / "upstream-snapshot.json"
+OVERRIDES_PATH = Path("data") / "overrides.json"
 
 
 def apply_plan(con, plan, as_of, retroactive=None):

@@ -16,7 +16,7 @@ from .images import load_images
 from .manual import load_released_with
 from .sets import is_release, kinds_from_metadata, load_set_metadata
 from .sizes import load_sizes, size_of
-from .overrides import read_overrides
+from .symbols import load_symbols
 from .notes import load_notes
 from .db import (CARD_FIELDS, FACE_FIELDS, HISTORY_FIELDS, PRINTING_FACE_FIELDS,
                  PRINTING_FIELDS, decode_field, open_db)
@@ -173,17 +173,16 @@ def manual_of(row):
 
 
 def build_export(con, images=None, errata=None, notes=None, released_with=None, set_kinds=None,
-                 sizes=None, symbol_overrides=None):
+                 sizes=None, symbols=None):
     """The export, from the database plus data/images.json (what images the
     registry holds), data/errata.json (printed faces recorded by hand),
     data/notes.json (what the official API does not say about a record)
     data/released-with.json (the release an official promo belongs to),
     data/sizes.json (printings whose size departs from the rule) and
-    data/sets.json (set defaults), data/overrides.json (printing marks) - registry-owned data kept in git,
+    data/sets.json (set defaults), data/symbols.json (printing marks) - registry-owned data kept in git,
     like overrides."""
     metadata = load_set_metadata()
-    if symbol_overrides is None:
-        symbol_overrides = read_overrides().symbols
+    symbols = symbols if symbols is not None else load_symbols()
     defaults = {code: entry.get("symbol") for code, entry in metadata.items()}
     kinds = set_kinds if set_kinds is not None else kinds_from_metadata(metadata)
     held_images = (images if images is not None else load_images()).get("printings", {})
@@ -319,7 +318,8 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
             record[field] = decode_field(field, row[field])
             if field == "set_code":
                 # Only a missing override inherits. Null means unknown, "absent" means unmarked.
-                record["symbol"] = symbol_overrides.get(record["printing_id"], defaults.get(row[field]))
+                entry = symbols.get(record["printing_id"])
+                record["symbol"] = entry["symbol"] if entry is not None else defaults.get(row[field])
             elif field == "released_at":
                 # The set release this printing belongs to: its own set's,
                 # or for a promo or a curio, the one recorded by hand.

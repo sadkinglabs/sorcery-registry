@@ -225,14 +225,6 @@ A set code is a label, never a number, so nothing is read from it. [`data/sets.j
 - `promo` is the publisher's bucket for promos, `999`. Its printings came out with many releases, and each one's release is recorded per printing.
 - `registry` is a set of the registry's own, for printings the official API will never serve. Its code is three capital letters, so it can never collide with a publisher's.
 
-Record the default mark as `symbol` alongside `kind` in `data/sets.json`. Use a lower-case snake_case identifier from the schema's `setSymbol` definition, or `"absent"` for no mark. If the default is unknown, use `null` or omit the set field. For a printing that departs from its set default, add a separate entry to `data/overrides.json`:
-
-```json
-{"match": {"printing_id": "P003090"}, "set_fields": {"symbol": "beta"}, "reason": "The printing bears the Beta mark."}
-```
-
-A printing ID selects a symbol exception at export time. Keep API corrections in their own entries matched by card name. Use `"absent"` for a printing known to have no mark. An explicit `null` overrides the default with an unknown mark. Remove the entry to restore inheritance. Duplicate, unknown and redundant printing exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
-
 When a sync brings a set the file does not list, the validator fails until you add it with its kind. That is deliberate: a new code could be a new release or a new promo bucket, and only a person can say which.
 
 ## Notes
@@ -245,6 +237,24 @@ Some things the registry knows have no field and no place in the official API, s
 - **Adding a note is a data release.** Run `python -m registry.export` and commit the regenerated export with the note. `changes.json` reports notes in a section of their own, never as a change to the record.
 
 The file is shape-checked on load, so a typo is an error rather than a silently dropped note, and the validator checks that every note sits on a record that exists.
+
+## Set symbols
+
+Record the default mark in `data/sets.json` alongside `kind`. Use a `setSymbol` identifier, `"absent"` for no mark or `null` for an unknown mark. A printing inherits the default unless its ID appears in the `printings` map in [`data/symbols.json`](data/symbols.json). For example:
+
+```json
+{
+  "printings": {
+    "P003090": {
+      "symbol": "beta",
+      "source": "Contributor-supplied printing list (data/overrides.json at a6d6fa2).",
+      "recorded": "2026-12-20"
+    }
+  }
+}
+```
+
+Record where the information came from and the date you recorded it. An explicit `null` marks a printing as unknown even when its set has a known mark. Remove the entry to restore inheritance. Duplicate keys, unknown IDs and redundant exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
 
 ## Card sizes
 

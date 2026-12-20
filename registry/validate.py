@@ -60,7 +60,7 @@ from .ids import id_number
 from .manual import check_manual, load_manual, load_released_with
 from .sizes import check_sizes, load_sizes
 from .sets import check_sets, kinds_from_metadata, load_set_metadata
-from .overrides import check_symbol_overrides, read_overrides
+from .symbols import check_symbols, load_symbols
 from .notes import check_notes, load_notes
 
 REQUIRED_TRIGGERS = {
@@ -372,7 +372,7 @@ def main():
     check_sizes(con, load_sizes(), errors)
     metadata = load_set_metadata()
     kinds = kinds_from_metadata(metadata)
-    check_symbol_overrides(con, metadata, read_overrides().symbols, errors)
+    check_symbols(con, metadata, load_symbols(), errors)
     check_sets(con, kinds, errors)
     check_manual(con, load_manual(kinds=kinds), load_released_with(kinds=kinds), errors, kinds=kinds)
     check_export_matches(con, args.export, errors)
