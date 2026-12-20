@@ -302,6 +302,41 @@ class SearchPrintingsTest(unittest.TestCase):
         self.assertEqual(result["returned"], 1)
 
 
+class SymbolTest(unittest.TestCase):
+    def setUp(self):
+        data = copy.deepcopy(DATA)
+        data["header"]["schema_version"] = 14
+        data["sets"] = [{"set_code": "001", "symbol": "alpha"},
+                        {"set_code": "002", "symbol": "beta"}]
+        for printing, mark in zip(data["printings"], ("team_covenant", "absent", None)):
+            printing["symbol"] = mark
+        self.reg = Registry(data)
+
+    def test_set_defaults_and_printing_exceptions(self):
+        self.assertEqual(self.reg.set_contents("Alpha")["symbol"], "alpha")
+        self.assertEqual({s["set_code"]: s["symbol"] for s in self.reg.stats()["sets"]},
+                         {"001": "alpha", "002": "beta"})
+        prints = self.reg.get_card("C000001")["printings"]
+        self.assertEqual([p["symbol"] for p in prints], ["team_covenant", "absent"])
+        self.assertEqual(self.reg.get_printing("P000001")["symbol"], "team_covenant")
+        self.assertEqual(self.reg.resolve_slug(prints[1]["slug"])["symbol"], "absent")
+        self.assertIsNone(self.reg.get_printing("P000003")["symbol"])
+
+    def test_filter_uses_printed_mark_independently_of_set(self):
+        for spelling in ("team_covenant", "Team Covenant"):
+            matches = self.reg.search_printings(card_set="001", symbol=spelling)["printings"]
+            self.assertEqual([p["symbol"] for p in matches], ["team_covenant"])
+        self.assertEqual(self.reg.search_printings(symbol="alpha")["total_matches"], 0)
+        matches = self.reg.search_printings(symbol="absent")["printings"]
+        self.assertEqual([p["printing_id"] for p in matches], ["P000002"])
+
+    def test_before_schema_14_unknown_is_not_absent(self):
+        reg = Registry(copy.deepcopy(DATA))
+        self.assertIsNone(reg.set_contents("Alpha")["symbol"])
+        self.assertIsNone(reg.get_printing("P000001")["symbol"])
+        self.assertEqual(reg.search_printings(symbol="absent")["total_matches"], 0)
+
+
 class SetContentsTest(unittest.TestCase):
     def test_distinct_cards_and_counts(self):
         # A set is addressable by name or by its official code.

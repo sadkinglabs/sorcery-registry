@@ -162,7 +162,7 @@ Seven tools, each returning a small, focused answer rather than the whole databa
 | `get_card` | One card by `codex_id`, with its gameplay data and every printing of it. |
 | `get_printing` | One physical print by `printing_id`, with its set, product, finish and current slug. |
 | `search_cards` | Cards by name, type, category, element, rarity, keyword, set, or errata status. |
-| `search_printings` | Physical printings by card name, set, product line (Booster, BoxTopper, Dust, ...) or finish - "what's in the Arthurian Legends box topper" is one call. |
+| `search_printings` | Physical printings by card name, set, product line (Booster, BoxTopper, Dust, ...) finish, size or printed symbol. For example, `card_set="008", symbol="beta"` finds Frost Mage vs. Lavamancer printings bearing the Beta mark. Use `symbol="absent"` for unmarked printings. |
 | `set_contents` | Every distinct card in a set - the authoritative answer to "how many cards are in set X", which the official data states nowhere. |
 | `registry_stats` | Totals, per-set counts, and the product lines with printing counts. |
 
