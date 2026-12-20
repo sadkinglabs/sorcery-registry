@@ -790,17 +790,6 @@ class MigrationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             migrate(con)
 
-    def test_v13_records_the_version_and_refuses_anything_but_v12(self):
-        from registry.db import get_meta
-        from registry.migrate_v13 import migrate
-        con = open_db(":memory:")
-        con.executescript(DDL)
-        con.execute("INSERT INTO meta VALUES ('schema_version', '12')")
-        migrate(con)
-        self.assertEqual(get_meta(con, "schema_version"), "13")
-        with self.assertRaises(ValueError):
-            migrate(con)
-
     def test_v14_records_the_version_and_refuses_anything_but_v13(self):
         from registry import SCHEMA_VERSION
         from registry.db import get_meta

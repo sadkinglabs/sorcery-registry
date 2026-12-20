@@ -83,8 +83,24 @@ class SymbolTest(unittest.TestCase):
         self.path.write_text(json.dumps({"printings": entries}), encoding="utf-8")
         return load_symbols(self.path)
 
+    def test_missing_or_empty_file_cannot_silently_restore_all_defaults(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            load_symbols(self.path)
+        self.path.write_text("", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "invalid JSON"):
+            load_symbols(self.path)
+        with self.assertRaisesRegex(ValueError, "empty printings"):
+            self.load({})
+
+    def test_committed_exceptions_cover_promos_and_deck_reprints(self):
+        symbols = load_symbols()
+        for pid, expected in (("P000223", "team_covenant"), ("P000906", "alpha"),
+                              ("P003089", "gothic"), ("P003090", "beta"),
+                              ("P003092", "arthurian_legends"), ("P003093", "baldassares_travels")):
+            with self.subTest(printing_id=pid):
+                self.assertEqual(symbols[pid]["symbol"], expected)
+
     def test_unmarked_and_unknown_are_distinct_exceptions(self):
-        self.assertEqual(load_symbols(self.path), {})
         for value in ("absent", None):
             entries = {"P000001": dict(self.entry, symbol=value)}
             self.assertEqual(self.load(entries), entries)

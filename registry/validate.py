@@ -39,6 +39,8 @@ Checks, in order:
     (registry/normalise.py fills the half upstream leaves out).
 13. Every entry in data/sizes.json names a printing that exists and
     gives it a size the rule (Token mini, else standard) does not.
+14. data/symbols.json must contain exceptions. Each entry names an
+    existing printing and differs from the default mark in data/sets.json.
 
 Exit code 0 when every check passes, 1 with a list of violations otherwise.
 """

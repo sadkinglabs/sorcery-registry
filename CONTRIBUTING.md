@@ -48,7 +48,7 @@ There is also [`mcp_server.py`](mcp_server.py), a read-only MCP server over the 
 
 **The upstream contract.** Their page also publishes the response type, `CardAPIDTO`; it is checked in verbatim as [`schema/upstream-cards.dto.ts`](schema/upstream-cards.dto.ts) so a diff of their page is a diff of ours, and [`schema/upstream-cards.schema.json`](schema/upstream-cards.schema.json) is our machine-checked reading of it: structure and types only, every vocabulary left open. `build_snapshot` checks every payload against it before reading a field (`registry/contract.py`, stdlib-only) and stops with the path of the first field that no longer fits - a missing `engine.rules`, a `set` that became a string - rather than flattening a changed shape into wrong data; a new field or a new product spelling passes through as data. When their page changes, update both files in one PR and let the tests say what the adapter must do about it.
 
-The registry mirrors the shape the official API serves today: its field names (`set_code`, `defense`, `typeline`, `BoxTopper`), its list fields in its order, and its split between gameplay data on the card and physical facts on the printing. When upstream changes shape again, the adapter in `registry/fetch.py` is the one place that knows the upstream layout; everything downstream works from the snapshot it builds. A schema bump that restructures the database ships with a migration script (see `registry/migrate_v8.py`) that rebuilds the file from the new DDL and proves every id survived; a bump that only adds derived export fields ships a script that just records the new version (`registry/migrate_v12.py`), because the validator insists the database and the code agree on it. The previous bump's script is removed once it has run, since it can never run again.
+The registry mirrors the shape the official API serves today: its field names (`set_code`, `defense`, `typeline`, `BoxTopper`), its list fields in its order, and its split between gameplay data on the card and physical facts on the printing. When upstream changes shape again, the adapter in `registry/fetch.py` is the one place that knows the upstream layout; everything downstream works from the snapshot it builds. A schema bump that restructures the database ships with a migration script (see `registry/migrate_v8.py`) that rebuilds the file from the new DDL and proves every id survived; a bump that only adds derived export fields ships a script that just records the new version (`registry/migrate_v14.py`), because the validator insists the database and the code agree on it. The previous bump's script is removed once it has run, since it can never run again.
 
 A sync PR should contain: the updated `registry.sqlite`, the regenerated `export/registry.json`, and nothing hand-written except (when relevant) override or decision files. Run `python -m registry.validate --against origin/main` before pushing; CI runs the same check.
 
@@ -254,6 +254,8 @@ Record the default mark in `data/sets.json` alongside `kind`. Use a `setSymbol` 
 }
 ```
 
+The export and validator require a non-empty `data/symbols.json`. If it is missing or empty, restore the file from a known good revision before regenerating the export. Otherwise every exceptional printing would revert to its set default.
+
 Record where the information came from and the date you recorded it. An explicit `null` marks a printing as unknown even when its set has a known mark. Remove the entry to restore inheritance. Duplicate keys, unknown IDs and redundant exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
 
 ## Card sizes
@@ -267,13 +269,14 @@ Every printing carries `size`: `Standard`, or `Mini` for the half-size cards man
 
 ## What runs in CI
 
-Every push and PR: the test suite, then `registry.validate`, which checks that
+On pull requests and pushes to `main`, the validate workflow runs the test suite and `registry.validate`. It checks that
 
 - the database's invariant triggers are intact and all foreign keys hold,
 - no ID exceeds its allocation counter (nothing bypassed ID assignment),
 - every printing's slug agrees with its open `slug_history` row, and every card's name and rules text agree with their open history rows,
 - the committed JSON is byte-identical to what the committed database generates, and every record's addresses name the record they sit on,
 - every note sits on a card or printing that exists,
+- symbol exceptions exist, refer to known printings and differ from their set defaults,
 - and against the base branch: every ID that existed before still exists, printings still point at the same card, counters never decreased, and every slug change is explained by `slug_history`.
 
 If any of those fail, the PR does not merge. There is deliberately no way to "fix up" a violation in place; revert and redo the change through the pipeline.

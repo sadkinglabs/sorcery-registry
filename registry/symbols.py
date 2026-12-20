@@ -27,13 +27,19 @@ def _unique(pairs):
 def load_symbols(path=SYMBOLS_PATH):
     """Read the printing exceptions and validate their provenance."""
     path = Path(path)
-    if not path.exists():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    # Falling back to defaults here would erase all recorded exceptions.
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    except FileNotFoundError:
+        raise ValueError(f"{path}: required symbol exceptions file is missing") from None
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path}: invalid JSON: {exc}") from exc
     if not isinstance(data, dict) or not isinstance(data.get("printings"), dict):
         raise ValueError(f"{path}: expected an object with a printings map")
     if set(data) - {"_comment", "printings"}:
         raise ValueError(f"{path}: unexpected key outside printings")
+    if not data["printings"]:
+        raise ValueError(f"{path}: empty printings map would discard all symbol exceptions")
     for pid, entry in data["printings"].items():
         where = f"{path}: {pid}"
         if not re.fullmatch(r"P[0-9]{6}", pid):
