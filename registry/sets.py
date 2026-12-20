@@ -5,7 +5,7 @@ says so, 003 does not exist, and 999 is where the publisher files every
 promo. Nothing about a set can be read from its code's characters. What
 a set is must be recorded, like every other registry-owned fact:
 
-    {"sets": {"001": {"kind": "release"}, "999": {"kind": "promo"},
+    {"sets": {"001": {"kind": "release", "symbol": "alpha"}, "999": {"kind": "promo"},
               "CUR": {"kind": "registry"}}}
 
     release   a set release: its printings came out with it (Alpha, Gothic)
@@ -14,7 +14,7 @@ a set is must be recorded, like every other registry-owned fact:
     registry  a set of the registry's own, for printings the official API
               will never serve (CUR, the curios)
 
-The export publishes kind and a nullable text symbol on every set.
+The export publishes kind and a nullable symbol identifier on every set.
 Release rules still depend on kind alone. The validator refuses a
 set the file does not classify, so a new set from upstream stops the
 release until a person says what it is.
@@ -42,6 +42,15 @@ KINDS = ("release", "promo", "registry")
 REGISTRY_CODE = re.compile(r"^[A-Z]{3}$")
 CURIOS = "CUR"
 CURIO_SUFFIX = " (Curio)"
+
+
+SYMBOLS = ("alpha", "beta", "arthurian_legends", "gothic", "frost_mage_vs_lavamancer",
+           "team_covenant", "baldassares_travels")
+
+
+def check_symbol(value, where):
+    if value is not None and value not in SYMBOLS:
+        raise ValueError(f"{where}: unknown symbol {value!r}")
 
 
 def load_sets(path=SETS_PATH):
@@ -77,10 +86,7 @@ def load_set_metadata(path=SETS_PATH):
         if kind == "registry" and not REGISTRY_CODE.match(code):
             raise ValueError(f"{where}: a set of the registry's own has a code of three capital "
                              f"letters, so it can never collide with a publisher's code")
-        symbol = entry.get("symbol")
-        if symbol is not None and (not isinstance(symbol, str) or not symbol
-                                   or symbol != symbol.strip() or not symbol.isprintable()):
-            raise ValueError(f"{where}: symbol must be non-empty printable text or null")
+        check_symbol(entry.get("symbol"), where)
     return data["sets"]
 
 

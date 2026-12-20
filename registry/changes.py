@@ -90,7 +90,7 @@ def _says_nothing(record, key, value):
     return False
 
 
-def _changed_fields(before, after):
+def _changed_fields(before, after, default_symbol=None):
     """Field names whose values differ, in the record's own key order.
     A field this release adds counts only where it says something about
     this record (_says_nothing): adding a field changes the shape, which
@@ -102,7 +102,11 @@ def _changed_fields(before, after):
         if key in _OWN_SECTION:
             continue
         if key not in before:
-            if not _says_nothing(after, key, after[key]):
+            # When the field first appears, only mark exceptions are news.
+            if key == "symbol":
+                if after[key] != default_symbol:
+                    fields.append(key)
+            elif not _says_nothing(after, key, after[key]):
                 fields.append(key)
         elif before[key] != after[key]:
             fields.append(key)
@@ -187,9 +191,11 @@ def diff_exports(previous, current, from_tag, to_tag):
 
     prints_added = sorted(i for i in cur_prints if i not in prev_prints)
     prints_removed = sorted(i for i in prev_prints if i not in cur_prints)
+    defaults = {s["set_code"]: s.get("symbol") for s in current["sets"]}
     prints_changed = []
     for printing_id in sorted(i for i in cur_prints if i in prev_prints):
-        fields = _changed_fields(prev_prints[printing_id], cur_prints[printing_id])
+        printing = cur_prints[printing_id]
+        fields = _changed_fields(prev_prints[printing_id], printing, defaults.get(printing.get("set_code")))
         if fields:
             prints_changed.append({"printing_id": printing_id,
                                    "codex_id": cur_prints[printing_id]["codex_id"],

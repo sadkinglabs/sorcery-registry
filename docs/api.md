@@ -71,7 +71,7 @@ The same file is committed as [`schema/registry.d.ts`](../schema/registry.d.ts);
 
 | Path | Answers | Shape |
 |---|---|---|
-| `cards/{codex_id}.json` | one card | the card record from the export (including `default_printing_id`), plus `printings` (a summary of each: `printing_id`, `slug`, `set_code`, `set_name`, `released_at`, `released_with`, `product`, `finish`, `size`, `printed_as_current`, `retired_at`, `origin`), `name_history` and `card_history` (that card's rows) |
+| `cards/{codex_id}.json` | one card | the card record from the export (including `default_printing_id`), plus `printings` (a summary of each: `printing_id`, `slug`, `set_code`, `set_name`, `released_at`, `released_with`, `product`, `finish`, `size`, `symbol`, `printed_as_current`, `retired_at`, `origin`), `name_history` and `card_history` (that card's rows) |
 | `printings/{printing_id}.json` | one physical print | the printing record, plus `slug_history` (that printing's rows) |
 | `slugs/{slug}.json` | "what is this slug?" for **any slug that has ever existed** | `slug`, `printing_id`, `codex_id`, `card_name`, `current_slug`, `is_current`, `valid_from`, `valid_to`, `set_code`, `set_name`, `product`, `finish`, `retired_at`, `api_url`, `kairos_url` (the printing's) |
 | `sets.json` | the set catalogue | the export's `sets` section |
@@ -167,7 +167,7 @@ Renditions, Scryfall's vocabulary and sizes: `small` 146×204, `normal` 488×680
 The registry has ~1,100 cards; filtering them in the client is a millisecond. These are the compact lists to do it with:
 
 - `index/cards.json` - `codex_id`, `name`, `type`, `category`, `rarity`, `elements`, `keywords`, `subtypes`, `cost`, `attack`, `defense`, `power`, `life`, `errata`, `set_codes`, `default_printing_id`, `image_status`, `origin` per card (~370 KB).
-- `index/printings.json` - `printing_id`, `codex_id`, `slug`, `set_code`, `released_with`, `product`, `finish`, `size`, `printed_as_current`, `retired_at`, `image_hash`, `image_status`, `origin` per printing (~830 KB).
+- `index/printings.json` - `printing_id`, `codex_id`, `slug`, `set_code`, `released_with`, `product`, `finish`, `size`, `symbol`, `printed_as_current`, `retired_at`, `image_hash`, `image_status`, `origin` per printing (~830 KB).
 - `index/slugs.json` - `{slug: printing_id}` for every slug ever (~100 KB, 3,088 entries).
 
 ## History, whole
@@ -200,7 +200,7 @@ Every card, printing and set says who stands behind it:
 
 **Set codes and kinds.** A set code is a label, never a number: `6` is not `006`, and nothing about a set is read from its code. What a set is, is its `kind`, recorded by the registry: `release` for a set release, `promo` for the publisher's bucket for promos (999), and `registry` for a set of the registry's own. The publisher's codes are three digits. The registry's own codes are three capital letters, such as `CUR` for the curios, so the two can never collide. A registry set is served like any other, at `sets/CUR.json`. A set that appears upstream stops the next release until it is classified.
 
-**`symbol`.** Since schema 14, each set includes a text representation of its mark (for example, `"@"` for Alpha), or `null` if none is recorded. A symbol can span multiple Unicode code points. Use `set_code` for identity. A particular printing may omit the mark or show a different one.
+**`symbol`.** Since schema 14, `sets[].symbol` gives the default set mark and `printings[].symbol` gives the actual mark, including any exception. Use the printing value directly. For example, P003090 belongs to set `008` (Frost Mage vs. Lavamancer) and bears `beta`. A null value means no mark. The identifiers are `alpha`, `beta`, `arthurian_legends`, `gothic`, `frost_mage_vs_lavamancer`, `team_covenant` and `baldassares_travels`. The mark does not determine set membership or release.
 
 **`released_with`.** Every printing carries the set release it belongs to. For a printing in a set of kind `release` it is that set. For a promo, which upstream files under set 999 (kind `promo`), or a curio (kind `registry`), it is the release recorded by hand, and null until recorded.
 

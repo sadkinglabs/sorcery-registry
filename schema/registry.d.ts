@@ -7,6 +7,9 @@
 // today. Objects declare no index signature: the schema allows no
 // fields beyond the ones listed.
 
+/** Identifier of the printed set mark, or null for no mark. */
+export type SetSymbol = "alpha" | "beta" | "arthurian_legends" | "gothic" | "frost_mage_vs_lavamancer" | "team_covenant" | "baldassares_travels" | null;
+
 /** Permanent card-level id, shared by every printing of the card. */
 export type CodexId = string;
 
@@ -212,11 +215,8 @@ export interface RegistrySet {
   cards: number;
   /** Printings in the set. */
   printings: number;
-  /**
-   * Plain-text representation of the set mark, e.g. @ for Alpha. Null when no representation is
-   * recorded. Individual printings may differ.
-   */
-  symbol: string | null;
+  /** Default mark for printings of this set. Null for no default mark. */
+  symbol: SetSymbol;
   /**
    * What the set is, as the registry records it (data/sets.json); never read from the code.
    * release: a set release, whose printings came out with it. promo: the publisher's bucket for
@@ -312,6 +312,8 @@ export interface Printing {
   set_code: SetCode | null;
   /** The date this printing reached the public. */
   released_at: IsoDate | null;
+  /** Mark on this printing after applying printing-specific overrides. */
+  symbol: SetSymbol;
   /**
    * The set release this printing belongs to: a set whose kind is release. For a printing in a
    * release set it is that set. For a promo (a set of kind promo, 999) or a curio (kind registry,

@@ -11,7 +11,8 @@ from pathlib import Path
 from registry.db import init_db, load_registry_state, open_db
 from registry.diff import diff
 from registry.export import build_export
-from registry.fetch import build_snapshot
+from registry.fetch import build_snapshot, load_overrides
+from registry.overrides import check_symbol_overrides, read_overrides
 from registry.sets import check_sets, is_release, load_set_metadata, load_sets
 from registry.sync import apply_plan
 
@@ -33,8 +34,8 @@ class LoadTest(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             return load_sets(path)
 
-    def test_symbols_can_be_null_or_multiple_code_points(self):
-        entries = {"001": {"kind": "release", "symbol": "β\u20dd"},
+    def test_symbols_can_be_null_or_known_identifiers(self):
+        entries = {"001": {"kind": "release", "symbol": "arthurian_legends"},
                    "002": {"kind": "release", "symbol": None}}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sets.json"
@@ -42,7 +43,7 @@ class LoadTest(unittest.TestCase):
             self.assertEqual(load_set_metadata(path), entries)
 
     def test_invalid_symbols_are_rejected(self):
-        for value in ("", " ", " @", "@ ", "a\nb", 3, False, [], {}):
+        for value in ("unknown", "@", "", " ", " @", "@ ", "a\nb", 3, False, [], {}):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "symbol"):
                 self.load({"sets": {"001": {"kind": "release", "symbol": value}}})
 
@@ -66,6 +67,48 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(load_sets(Path(tempfile.gettempdir()) / "no-such-sets.json"), {})
 
 
+class SymbolTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "overrides.json"
+        self.override = {"match": {"printing_id": "P000001"}, "set_fields": {"symbol": "beta"},
+                         "reason": "Bears the Beta mark."}
+
+    def test_api_corrections_are_separate(self):
+        correction = {"match": {"card_name": "Example"}, "set_fields": {"life": None},
+                      "reason": "Minion."}
+        self.path.write_text(json.dumps([self.override, correction]), encoding="utf-8")
+        self.assertEqual(load_overrides(self.path), [correction])
+        self.assertEqual(read_overrides(self.path).symbols, {"P000001": "beta"})
+
+    def test_invalid_overrides(self):
+        for entries in ([self.override, self.override], [dict(self.override, reason=" ")],
+                        [dict(self.override, match={"printing_id": "P1"})],
+                        [dict(self.override, match={"card_name": "Example"})],
+                        [dict(self.override, set_fields={"symbol": "unknown"})],
+                        [dict(self.override, set_fields={"symbol": "beta", "life": 1})]):
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                self.path.write_text(json.dumps(entries), encoding="utf-8")
+                read_overrides(self.path)
+
+    def test_printing_mark_replaces_or_clears_the_default_without_changing_set(self):
+        con = populated()
+        self.addCleanup(con.close)
+        base = build_export(con, symbol_overrides={})
+        original = next(p for p in base["printings"] if p["set_code"] == "001")
+        self.assertEqual(original["symbol"], "alpha")
+        pid = original["printing_id"]
+        for mark in ("beta", None):
+            result = build_export(con, symbol_overrides={pid: mark})
+            self.assertEqual(result["sets"], base["sets"])
+            self.assertEqual(result["printings"], [dict(p, symbol=mark) if p == original else p
+                                                   for p in base["printings"]])
+        errors = []
+        check_symbol_overrides(con, load_set_metadata(), {pid: "alpha", "P999999": "beta"}, errors)
+        self.assertEqual(len(errors), 2)
+
+
 class MeaningTest(unittest.TestCase):
     def test_a_release_is_what_is_recorded_not_what_a_code_looks_like(self):
         kinds = {"001": "release", "999": "promo", "998": "promo", "CUR": "registry", "ABC": "release"}
@@ -81,7 +124,7 @@ class MeaningTest(unittest.TestCase):
         self.addCleanup(con.close)
         export = build_export(con)
         self.assertEqual({s["set_code"]: s["symbol"] for s in export["sets"]},
-                         {"001": "@", "010": None})
+                         {"001": "alpha", "010": None})
 
     def test_the_export_carries_each_sets_kind_and_derives_released_with_from_it(self):
         con = populated()

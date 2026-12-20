@@ -37,6 +37,7 @@ from typing import NamedTuple
 from . import API_URL, SCHEMA_VERSION, SITE_BASE
 from .canon import canon_text, released_date
 from .contract import check_contract
+from .overrides import read_overrides
 from .db import CARD_FIELDS, CARD_OWNED_FIELDS, FACE_FIELDS, PRINTING_FIELDS
 
 USER_AGENT = (f"sorcery-registry/schema{SCHEMA_VERSION} (+{SITE_BASE}; "
@@ -68,8 +69,8 @@ def load_api_file(path):
 
 
 def load_overrides(path):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    """Only corrections that can be applied before assigning IDs."""
+    return read_overrides(path).corrections
 
 
 def _canon_list(values):

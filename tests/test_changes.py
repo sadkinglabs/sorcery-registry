@@ -206,5 +206,22 @@ class DiffTest(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+class SymbolChangesTest(unittest.TestCase):
+    def test_new_field_reports_only_exceptions_then_all_changes(self):
+        before = export([card("C000001")], [printing(pid, "C000001", set_code="001")
+                                          for pid in ("P000001", "P000002", "P000003")])
+        after = copy.deepcopy(before)
+        after["sets"][0]["symbol"] = "alpha"
+        for record, value in zip(after["printings"], ("alpha", "beta", None)):
+            record["symbol"] = value
+        diff = diff_exports(before, after, "v1", "v2")
+        self.assertEqual([p["printing_id"] for p in diff["printings"]["changed"]],
+                         ["P000002", "P000003"])
+        later = copy.deepcopy(after)
+        later["printings"][1]["symbol"] = "alpha"
+        diff = diff_exports(after, later, "v2", "v3")
+        self.assertEqual([p["printing_id"] for p in diff["printings"]["changed"]], ["P000002"])
+
+
 if __name__ == "__main__":
     unittest.main()
