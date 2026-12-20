@@ -14,8 +14,8 @@ a set is must be recorded, like every other registry-owned fact:
     registry  a set of the registry's own, for printings the official API
               will never serve (CUR, the curios)
 
-The export publishes the kind on every set, and everything that asks
-"which release did this come out with" reads it. The validator refuses a
+The export publishes kind and a nullable text symbol on every set.
+Release rules still depend on kind alone. The validator refuses a
 set the file does not classify, so a new set from upstream stops the
 release until a person says what it is.
 
@@ -45,7 +45,16 @@ CURIO_SUFFIX = " (Curio)"
 
 
 def load_sets(path=SETS_PATH):
-    """{set_code: kind}, shape-checked. A missing file means no set is
+    """The classification used by release and validation rules."""
+    return kinds_from_metadata(load_set_metadata(path))
+
+
+def kinds_from_metadata(metadata):
+    return {code: entry["kind"] for code, entry in metadata.items()}
+
+
+def load_set_metadata(path=SETS_PATH):
+    """{set_code: metadata}, shape-checked. A missing file means no set is
     classified, which the validator reports for every set held."""
     path = Path(path)
     if not path.exists():
@@ -56,21 +65,23 @@ def load_sets(path=SETS_PATH):
     extra = sorted(set(data) - {"_comment", "sets"})
     if extra:
         raise ValueError(f"{path}: unknown key(s) {', '.join(extra)}")
-    kinds = {}
     for code, entry in data["sets"].items():
         where = f"{path}: set {code}"
         if not isinstance(code, str) or not code or code != code.strip():
             raise ValueError(f"{where}: a set code is a non-empty string")
-        if not isinstance(entry, dict) or set(entry) != {"kind"}:
-            raise ValueError(f"{where}: expected {{\"kind\": ...}}")
+        if not isinstance(entry, dict) or "kind" not in entry or set(entry) - {"kind", "symbol"}:
+            raise ValueError(f"{where}: expected kind and an optional symbol")
         kind = entry["kind"]
         if kind not in KINDS:
             raise ValueError(f"{where}: kind must be one of {', '.join(KINDS)}")
         if kind == "registry" and not REGISTRY_CODE.match(code):
             raise ValueError(f"{where}: a set of the registry's own has a code of three capital "
                              f"letters, so it can never collide with a publisher's code")
-        kinds[code] = kind
-    return kinds
+        symbol = entry.get("symbol")
+        if symbol is not None and (not isinstance(symbol, str) or not symbol
+                                   or symbol != symbol.strip() or not symbol.isprintable()):
+            raise ValueError(f"{where}: symbol must be non-empty printable text or null")
+    return data["sets"]
 
 
 def is_release(set_code, kinds):

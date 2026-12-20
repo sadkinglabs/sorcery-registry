@@ -14,7 +14,7 @@ from . import API_BASE, API_URL, IMAGE_BASE, SCHEMA_VERSION, SITE_BASE
 from .errata import load_errata, outdated_printings, unknown_printings
 from .images import load_images
 from .manual import load_released_with
-from .sets import is_release, load_sets
+from .sets import is_release, kinds_from_metadata, load_set_metadata
 from .sizes import load_sizes, size_of
 from .notes import load_notes
 from .db import (CARD_FIELDS, FACE_FIELDS, HISTORY_FIELDS, PRINTING_FACE_FIELDS,
@@ -180,7 +180,8 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
     data/sizes.json (printings whose size departs from the rule) and
     data/sets.json (what each set is) - registry-owned data kept in git,
     like overrides."""
-    kinds = set_kinds if set_kinds is not None else load_sets()
+    metadata = load_set_metadata()
+    kinds = set_kinds if set_kinds is not None else kinds_from_metadata(metadata)
     held_images = (images if images is not None else load_images()).get("printings", {})
     notes = notes if notes is not None else load_notes()
     # Every record carries its notes as a list, empty for almost all of
@@ -258,6 +259,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
                      # for a set nobody has classified, which the
                      # validator refuses.
                      "kind": kinds.get(entry["set_code"]),
+                     "symbol": metadata.get(entry["set_code"], {}).get("symbol"),
                      # A set only the registry's own records are in - a
                      # code of ours, such as CUR - is itself manual.
                      "origin": "manual" if entry["origins"] == {"manual"} else "api",

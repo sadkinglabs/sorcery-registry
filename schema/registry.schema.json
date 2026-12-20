@@ -453,6 +453,14 @@
             "type": "integer",
             "description": "Printings in the set."
           },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "description": "Plain-text representation of the set mark, e.g. @ for Alpha. Null when no representation is recorded. Individual printings may differ."
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -490,6 +498,7 @@
           "cards",
           "printings",
           "kind",
+          "symbol",
           "origin",
           "api_url",
           "kairos_url"

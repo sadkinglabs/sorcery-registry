@@ -23,10 +23,10 @@ from registry.sets import check_sets
 from registry.sync import apply_plan
 from registry.validate import check_internal
 
-from test_pipeline import FIXTURE_SET_KINDS, RAW_API, engine, upstream_printing
+from test_pipeline import FIXTURE_SETS, RAW_API, engine, upstream_printing
 from unittest import mock
 
-_set_kinds = mock.patch("registry.export.load_sets", return_value=FIXTURE_SET_KINDS)
+_set_kinds = mock.patch("registry.export.load_set_metadata", return_value=FIXTURE_SETS)
 
 
 def setUpModule():

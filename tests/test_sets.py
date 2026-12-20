@@ -12,7 +12,7 @@ from registry.db import init_db, load_registry_state, open_db
 from registry.diff import diff
 from registry.export import build_export
 from registry.fetch import build_snapshot
-from registry.sets import check_sets, is_release, load_sets
+from registry.sets import check_sets, is_release, load_set_metadata, load_sets
 from registry.sync import apply_plan
 
 from test_pipeline import RAW_API
@@ -32,6 +32,19 @@ class LoadTest(unittest.TestCase):
             path = Path(tmp) / "sets.json"
             path.write_text(json.dumps(data), encoding="utf-8")
             return load_sets(path)
+
+    def test_symbols_can_be_null_or_multiple_code_points(self):
+        entries = {"001": {"kind": "release", "symbol": "β\u20dd"},
+                   "002": {"kind": "release", "symbol": None}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sets.json"
+            path.write_text(json.dumps({"sets": entries}), encoding="utf-8")
+            self.assertEqual(load_set_metadata(path), entries)
+
+    def test_invalid_symbols_are_rejected(self):
+        for value in ("", " ", " @", "@ ", "a\nb", 3, False, [], {}):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "symbol"):
+                self.load({"sets": {"001": {"kind": "release", "symbol": value}}})
 
     def test_the_committed_file_classifies_every_real_set(self):
         kinds = load_sets(Path(__file__).resolve().parent.parent / "data" / "sets.json")
@@ -62,6 +75,13 @@ class MeaningTest(unittest.TestCase):
         self.assertFalse(is_release("CUR", kinds))
         self.assertTrue(is_release("ABC", kinds))
         self.assertFalse(is_release(None, kinds))
+
+    def test_export_includes_symbol_and_null_for_unrecorded_sets(self):
+        con = populated()
+        self.addCleanup(con.close)
+        export = build_export(con)
+        self.assertEqual({s["set_code"]: s["symbol"] for s in export["sets"]},
+                         {"001": "@", "010": None})
 
     def test_the_export_carries_each_sets_kind_and_derives_released_with_from_it(self):
         con = populated()

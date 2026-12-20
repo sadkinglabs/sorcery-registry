@@ -225,6 +225,8 @@ A set code is a label, never a number, so nothing is read from it. [`data/sets.j
 - `promo` is the publisher's bucket for promos, `999`. Its printings came out with many releases, and each one's release is recorded per printing.
 - `registry` is a set of the registry's own, for printings the official API will never serve. Its code is three capital letters, so it can never collide with a publisher's.
 
+For a documented text equivalent of a set mark, add `symbol` alongside `kind` in `data/sets.json`. Alpha uses `"@"` as in the rules text of Ancient Thaw (P003091). Omit the field or use `null` if no text equivalent is known. Regenerate the export with `python -m registry.export`.
+
 When a sync brings a set the file does not list, the validator fails until you add it with its kind. That is deliberate: a new code could be a new release or a new promo bucket, and only a person can say which.
 
 ## Notes

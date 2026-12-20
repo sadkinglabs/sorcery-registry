@@ -213,6 +213,11 @@ export interface RegistrySet {
   /** Printings in the set. */
   printings: number;
   /**
+   * Plain-text representation of the set mark, e.g. @ for Alpha. Null when no representation is
+   * recorded. Individual printings may differ.
+   */
+  symbol: string | null;
+  /**
    * What the set is, as the registry records it (data/sets.json); never read from the code.
    * release: a set release, whose printings came out with it. promo: the publisher's bucket for
    * promos (999), which came out with many releases; each printing's released_with says which.

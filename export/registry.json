@@ -1,6 +1,6 @@
 {
   "header": {
-    "schema_version": 13,
+    "schema_version": 14,
     "source": "https://api.sorcerytcg.com/api/cards",
     "sets": 7,
     "cards": 1169,
@@ -17,6 +17,7 @@
       "cards": 407,
       "printings": 817,
       "kind": "release",
+      "symbol": "@",
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/001.json",
       "kairos_url": "https://kairosarchive.net/sets/001"
@@ -28,6 +29,7 @@
       "cards": 405,
       "printings": 812,
       "kind": "release",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/002.json",
       "kairos_url": "https://kairosarchive.net/sets/002"
@@ -39,6 +41,7 @@
       "cards": 227,
       "printings": 448,
       "kind": "release",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/004.json",
       "kairos_url": "https://kairosarchive.net/sets/004"
@@ -50,6 +53,7 @@
       "cards": 13,
       "printings": 26,
       "kind": "release",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/005.json",
       "kairos_url": "https://kairosarchive.net/sets/005"
@@ -61,6 +65,7 @@
       "cards": 447,
       "printings": 891,
       "kind": "release",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/006.json",
       "kairos_url": "https://kairosarchive.net/sets/006"
@@ -72,6 +77,7 @@
       "cards": 120,
       "printings": 120,
       "kind": "release",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/008.json",
       "kairos_url": "https://kairosarchive.net/sets/008"
@@ -83,6 +89,7 @@
       "cards": 67,
       "printings": 94,
       "kind": "promo",
+      "symbol": null,
       "origin": "api",
       "api_url": "https://api.kairosarchive.net/v3/sets/999.json",
       "kairos_url": "https://kairosarchive.net/sets/999"

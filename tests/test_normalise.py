@@ -15,9 +15,9 @@ from registry.normalise import fill_unit_defense, report
 from registry.sync import apply_plan
 from registry.validate import check_unit_stats
 
-from test_pipeline import FIXTURE_SET_KINDS, RAW_API, engine
+from test_pipeline import FIXTURE_SETS, RAW_API, engine
 
-_set_kinds = mock.patch("registry.export.load_sets", return_value=FIXTURE_SET_KINDS)
+_set_kinds = mock.patch("registry.export.load_set_metadata", return_value=FIXTURE_SETS)
 
 
 def setUpModule():
