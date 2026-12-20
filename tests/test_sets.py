@@ -10,10 +10,10 @@ from pathlib import Path
 
 from registry.db import init_db, load_registry_state, open_db
 from registry.diff import diff
-from registry.export import build_export
+from registry.export import SCHEMA_PATH, build_export
 from registry.fetch import build_snapshot
 from registry.symbols import check_symbols, load_symbols
-from registry.sets import check_sets, is_release, load_set_metadata, load_sets
+from registry.sets import SYMBOLS, check_sets, is_release, load_set_metadata, load_sets
 from registry.sync import apply_plan
 
 from test_pipeline import RAW_API
@@ -33,6 +33,12 @@ class LoadTest(unittest.TestCase):
             path = Path(tmp) / "sets.json"
             path.write_text(json.dumps(data), encoding="utf-8")
             return load_sets(path)
+
+    def test_symbol_enum_matches_export_schema(self):
+        path = Path(__file__).resolve().parents[1] / SCHEMA_PATH
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        # Python accepts None separately from the named marks in SYMBOLS.
+        self.assertCountEqual(schema["$defs"]["setSymbol"]["enum"], [*SYMBOLS, None])
 
     def test_symbols_can_be_null_or_known_identifiers(self):
         entries = {"001": {"kind": "release", "symbol": "arthurian_legends"},
