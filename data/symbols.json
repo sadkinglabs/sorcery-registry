@@ -1,6 +1,11 @@
 {
   "_comment": "Printing marks that differ from the default in data/sets.json. Keyed by printing_id. See registry/symbols.py.",
   "printings": {
+    "P000178": {
+      "symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
+    },
     "P000223": {
       "symbol": "team_covenant",
       "source": "Read from the printing's image.",
@@ -10,6 +15,11 @@
       "symbol": "alpha",
       "source": "Read from the printing's image.",
       "recorded": "2026-12-20"
+    },
+    "P000302": {
+      "symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
     },
     "P000319": {
       "symbol": "beta",
@@ -55,6 +65,11 @@
       "symbol": "team_covenant",
       "source": "Read from the printing's image.",
       "recorded": "2026-12-20"
+    },
+    "P002111": {
+      "symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
     },
     "P002167": {
       "symbol": "gothic",
@@ -115,6 +130,11 @@
       "symbol": "team_covenant",
       "source": "Read from the printing's image.",
       "recorded": "2026-12-20"
+    },
+    "P003060": {
+      "symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
     },
     "P003089": {
       "symbol": "gothic",

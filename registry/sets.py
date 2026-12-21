@@ -46,7 +46,7 @@ CURIO_SUFFIX = " (Curio)"
 
 
 SYMBOLS = ("alpha", "beta", "arthurian_legends", "gothic", "frost_mage_vs_lavamancer",
-           "team_covenant", "baldassares_travels", "absent")
+           "team_covenant", "alpha_investments", "baldassares_travels", "absent")
 
 
 def check_symbol(value, where):

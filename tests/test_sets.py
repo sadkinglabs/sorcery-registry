@@ -110,6 +110,12 @@ class SymbolTest(unittest.TestCase):
             with self.subTest(printing_id=pid):
                 self.assertEqual(symbols[pid]["symbol"], expected)
 
+    def test_alpha_investments_promo_marks(self):
+        symbols = load_symbols()
+        for pid in ("P000178", "P000302", "P002111", "P003060"):
+            with self.subTest(printing_id=pid):
+                self.assertEqual(symbols[pid]["symbol"], "alpha_investments")
+
     def test_unmarked_and_unknown_are_distinct_exceptions(self):
         for value in ("absent", None):
             entries = {"P000001": dict(self.entry, symbol=value)}

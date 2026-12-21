@@ -552,8 +552,8 @@ def build_server():
         - case, spaces and underscores are ignored, so 'box topper' works);
         finish is Standard, Foil or Rainbow; size is Standard or Mini (half
         size, as many tokens are printed). symbol filters by the printing's
-        mark independently of card_set (e.g. 'beta', 'team_covenant' or
-        'absent' for unmarked printings). Answers questions like 'what is
+        mark independently of card_set (e.g. 'beta', 'team_covenant',
+        'alpha_investments' or 'absent' for unmarked printings). Answers questions like 'what is
         in the Arthurian Legends box topper', 'which cards are sold as
         Dust' or 'which Foot Soldiers are minis' in one call."""
         return registry.search_printings(name, card_set, product, finish, limit, size=size, symbol=symbol)

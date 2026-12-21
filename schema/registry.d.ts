@@ -8,7 +8,7 @@
 // fields beyond the ones listed.
 
 /** Identifier of the printed set mark. 'absent' means no mark, null means unknown. */
-export type SetSymbol = "alpha" | "beta" | "arthurian_legends" | "gothic" | "frost_mage_vs_lavamancer" | "team_covenant" | "baldassares_travels" | "absent" | null;
+export type SetSymbol = "alpha" | "beta" | "arthurian_legends" | "gothic" | "frost_mage_vs_lavamancer" | "team_covenant" | "alpha_investments" | "baldassares_travels" | "absent" | null;
 
 /** Permanent card-level id, shared by every printing of the card. */
 export type CodexId = string;
