@@ -218,7 +218,7 @@ def _normalise_ids(data):
     names = {c["codex_id"]: c["name"] for c in data["cards"]}
     for printing in data["printings"]:
         printing.setdefault("card_name", names.get(printing["codex_id"]))
-        printing.setdefault("symbol", None)  # Unknown on exports before schema 14.
+        printing.setdefault("set_symbol", None)  # Unknown on exports before schema 14.
     for row in data["slug_history"]:
         row["printing_id"] = printing_ref(row["printing_id"])
     return data
@@ -236,7 +236,7 @@ class Registry:
         self.header = data["header"]
         # The catalogue gives the default. A printing can carry another
         # mark, no mark ("absent"), or an explicitly unknown mark (null).
-        self.set_symbols = {s["set_code"]: s.get("symbol") for s in data.get("sets", [])}
+        self.set_symbols = {s["set_code"]: s.get("set_symbol") for s in data.get("sets", [])}
         self.cards = {c["codex_id"]: c for c in data["cards"]}
         self.printings = {p["printing_id"]: p for p in data["printings"]}
         self.printings_by_card = {}
@@ -286,7 +286,7 @@ class Registry:
             "product": printing["product"],
             "finish": printing["finish"],
             "size": printing.get("size"),
-            "symbol": printing["symbol"],
+            "set_symbol": printing["set_symbol"],
             "retired_at": printing["retired_at"],
         }
 
@@ -298,7 +298,7 @@ class Registry:
         printings = [
             {k: p.get(k) for k in ("printing_id", "slug", "set_name", "set_code",
                                    "released_at", "product", "finish", "size",
-                                   "symbol", "artist", "retired_at")}
+                                   "set_symbol", "artist", "retired_at")}
             for p in sorted(self.printings_by_card.get(card_id, []),
                             key=lambda p: p["printing_id"])
         ]
@@ -374,13 +374,13 @@ class Registry:
             entry["printing_ids"].append(p["printing_id"])
         cards = sorted(entries.values(), key=lambda e: e["name"])
         return {"set_name": set_name, "set_code": set_code,
-                "symbol": self.set_symbols.get(set_code),
+                "set_symbol": self.set_symbols.get(set_code),
                 "distinct_cards": len(cards),
                 "total_printings": sum(len(c["printing_ids"]) for c in cards),
                 "cards": cards}
 
     def search_printings(self, name=None, card_set=None, product=None,
-                         finish=None, limit=50, size=None, symbol=None):
+                         finish=None, limit=50, size=None, set_symbol=None):
         # product matching ignores case, spaces and underscores, so "Box
         # Topper", "box_topper" and the official BoxTopper all match.
         def norm(text):
@@ -388,9 +388,9 @@ class Registry:
 
         results = []
         name_lower = name.lower() if name else None
-        wanted_symbol = norm(symbol) if symbol else None
+        wanted_symbol = norm(set_symbol) if set_symbol else None
         for p in self.printings.values():
-            if wanted_symbol and norm(p["symbol"] or "") != wanted_symbol:
+            if wanted_symbol and norm(p["set_symbol"] or "") != wanted_symbol:
                 continue
             if name_lower and name_lower not in (p["card_name"] or "").lower():
                 continue
@@ -405,7 +405,7 @@ class Registry:
             results.append({k: p.get(k) for k in
                             ("printing_id", "codex_id", "card_name", "slug",
                              "set_name", "set_code", "product", "finish",
-                             "size", "symbol", "retired_at")})
+                             "size", "set_symbol", "retired_at")})
         results.sort(key=lambda p: p["printing_id"])
         return {"total_matches": len(results),
                 "distinct_cards": len({p["codex_id"] for p in results}),
@@ -418,7 +418,7 @@ class Registry:
         for p in self.printings.values():
             entry = sets.setdefault(p["set_code"], {
                 "set_code": p["set_code"], "set_name": p["set_name"],
-                "symbol": self.set_symbols.get(p["set_code"]),
+                "set_symbol": self.set_symbols.get(p["set_code"]),
                 "released_at": p["released_at"], "cards": set(), "printings": 0})
             if p["released_at"] and (entry["released_at"] is None
                                      or p["released_at"] < entry["released_at"]):
@@ -485,7 +485,7 @@ def build_server():
             "release, promo (999) or registry. "
             "released_with names the set release a printing belongs to, "
             "which for a promo in set 999 is recorded by hand or null. "
-            "A set's symbol is its default. A printing's symbol is the actual "
+            "A set's set_symbol is its default. A printing's set_symbol is the actual "
             "mark, which may differ. 'absent' means unmarked, null means unknown."
         ),
     )
@@ -543,7 +543,7 @@ def build_server():
 
     def search_printings(name: str = None, card_set: str = None,
                          product: str = None, finish: str = None,
-                         size: str = None, limit: int = 50, symbol: str = None) -> dict:
+                         size: str = None, limit: int = 50, set_symbol: str = None) -> dict:
         """Search physical printings. name is a case-insensitive substring of
         the card's name; card_set is a set's official code ('006') or name
         ('Gothic'); product is the official product line as the API names it
@@ -551,12 +551,12 @@ def build_server():
         AlphaInvestments, WelcomeKit, Kickstarter, TeamCovenant, StarCityGames
         - case, spaces and underscores are ignored, so 'box topper' works);
         finish is Standard, Foil or Rainbow; size is Standard or Mini (half
-        size, as many tokens are printed). symbol filters by the printing's
+        size, as many tokens are printed). set_symbol filters by the printing's
         mark independently of card_set (e.g. 'beta', 'team_covenant',
         'alpha_investments' or 'absent' for unmarked printings). Answers questions like 'what is
         in the Arthurian Legends box topper', 'which cards are sold as
         Dust' or 'which Foot Soldiers are minis' in one call."""
-        return registry.search_printings(name, card_set, product, finish, limit, size=size, symbol=symbol)
+        return registry.search_printings(name, card_set, product, finish, limit, size=size, set_symbol=set_symbol)
 
     def registry_stats() -> dict:
         """Registry totals, the list of known sets with per-set card and

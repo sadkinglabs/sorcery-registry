@@ -293,12 +293,12 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(export_one["sets"], [
             {"set_code": "001", "set_name": "Alpha",
              "released_at": "2023-06-22", "cards": 1, "printings": 2, "kind": "release",
-             "symbol": None, "origin": "api",
+             "set_symbol": None, "origin": "api",
              "api_url": "https://api.kairosarchive.net/v3/sets/001.json",
              "kairos_url": "https://kairosarchive.net/sets/001"},
             {"set_code": "010", "set_name": "Gothic",
              "released_at": "2026-05-01", "cards": 1, "printings": 1, "kind": "release",
-             "symbol": None, "origin": "api",
+             "set_symbol": None, "origin": "api",
              "api_url": "https://api.kairosarchive.net/v3/sets/010.json",
              "kairos_url": "https://kairosarchive.net/sets/010"},
         ])

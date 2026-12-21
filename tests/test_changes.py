@@ -211,14 +211,14 @@ class SymbolChangesTest(unittest.TestCase):
         before = export([card("C000001")], [printing(pid, "C000001", set_code="001")
                                           for pid in ("P000001", "P000002", "P000003")])
         after = copy.deepcopy(before)
-        after["sets"][0]["symbol"] = "alpha"
+        after["sets"][0]["set_symbol"] = "alpha"
         for record, value in zip(after["printings"], ("alpha", "beta", None)):
-            record["symbol"] = value
+            record["set_symbol"] = value
         diff = diff_exports(before, after, "v1", "v2")
         self.assertEqual([p["printing_id"] for p in diff["printings"]["changed"]],
                          ["P000002", "P000003"])
         later = copy.deepcopy(after)
-        later["printings"][1]["symbol"] = "alpha"
+        later["printings"][1]["set_symbol"] = "alpha"
         diff = diff_exports(after, later, "v2", "v3")
         self.assertEqual([p["printing_id"] for p in diff["printings"]["changed"]], ["P000002"])
 

@@ -44,9 +44,9 @@ def load_symbols(path=SYMBOLS_PATH):
         where = f"{path}: {pid}"
         if not re.fullmatch(r"P[0-9]{6}", pid):
             raise ValueError(f"{where}: invalid printing_id")
-        if not isinstance(entry, dict) or set(entry) != {"symbol", "source", "recorded"}:
-            raise ValueError(f"{where}: expected symbol, source and recorded")
-        check_symbol(entry["symbol"], where)
+        if not isinstance(entry, dict) or set(entry) != {"set_symbol", "source", "recorded"}:
+            raise ValueError(f"{where}: expected set_symbol, source and recorded")
+        check_symbol(entry["set_symbol"], where)
         source = entry["source"]
         if not isinstance(source, str) or not source or source != source.strip():
             raise ValueError(f"{where}: expected a non-empty, trimmed source")
@@ -65,5 +65,5 @@ def check_symbols(con, metadata, symbols, errors):
     for pid, entry in symbols.items():
         if pid not in sets:
             errors.append(f"{SYMBOLS_PATH}: unknown printing {pid}")
-        elif entry["symbol"] == metadata.get(sets[pid], {}).get("symbol"):
+        elif entry["set_symbol"] == metadata.get(sets[pid], {}).get("set_symbol"):
             errors.append(f"{SYMBOLS_PATH}: {pid} already has the set's default symbol")

@@ -41,17 +41,18 @@ class LoadTest(unittest.TestCase):
         self.assertCountEqual(schema["$defs"]["setSymbol"]["enum"], [*SYMBOLS, None])
 
     def test_symbols_can_be_null_or_known_identifiers(self):
-        entries = {"001": {"kind": "release", "symbol": "arthurian_legends"},
-                   "002": {"kind": "release", "symbol": None}}
+        entries = {"001": {"kind": "release", "set_symbol": "arthurian_legends"},
+                   "002": {"kind": "release", "set_symbol": None}}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sets.json"
             path.write_text(json.dumps({"sets": entries}), encoding="utf-8")
             self.assertEqual(load_set_metadata(path), entries)
 
-    def test_unmarked_defaults(self):
+    def test_dragonlord_is_unmarked_and_a_new_promo_is_unknown(self):
         metadata = load_set_metadata()
-        for code in ("005", "999"):
-            self.assertEqual(metadata[code]["symbol"], "absent")
+        self.assertEqual(metadata["005"]["set_symbol"], "absent")
+        # Promos carry many marks or none, so nobody's guess is the default.
+        self.assertIsNone(metadata["999"]["set_symbol"])
 
     def test_missing_symbol_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "set 001: .*symbol"):
@@ -60,7 +61,7 @@ class LoadTest(unittest.TestCase):
     def test_invalid_symbols_are_rejected(self):
         for value in ("unknown", "@", "", " ", " @", "@ ", "a\nb", 3, False, [], {}):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "symbol"):
-                self.load({"sets": {"001": {"kind": "release", "symbol": value}}})
+                self.load({"sets": {"001": {"kind": "release", "set_symbol": value}}})
 
     def test_the_committed_file_classifies_every_real_set(self):
         kinds = load_sets(Path(__file__).resolve().parent.parent / "data" / "sets.json")
@@ -69,11 +70,11 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(kinds["CUR"], "registry")
 
     def test_mistakes_are_errors(self):
-        for bad in ({"sets": {"001": {"kind": "booster", "symbol": None}}},
-                    {"sets": {"001": {"kind": "release", "symbol": None, "extra": 1}}},
+        for bad in ({"sets": {"001": {"kind": "booster", "set_symbol": None}}},
+                    {"sets": {"001": {"kind": "release", "set_symbol": None, "extra": 1}}},
                     {"sets": {"001": "release"}},
-                    {"sets": {"cur": {"kind": "registry", "symbol": None}}},    # ours are capitals
-                    {"sets": {"998": {"kind": "registry", "symbol": None}}},    # never shaped like theirs
+                    {"sets": {"cur": {"kind": "registry", "set_symbol": None}}},    # ours are capitals
+                    {"sets": {"998": {"kind": "registry", "set_symbol": None}}},    # never shaped like theirs
                     {"sets": []}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.load(bad)
@@ -87,7 +88,7 @@ class SymbolTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name) / "symbols.json"
-        self.entry = {"symbol": "beta", "source": "Test fixture", "recorded": "2026-12-20"}
+        self.entry = {"set_symbol": "beta", "source": "Test fixture", "recorded": "2026-12-20"}
 
     def load(self, entries):
         self.path.write_text(json.dumps({"printings": entries}), encoding="utf-8")
@@ -108,23 +109,23 @@ class SymbolTest(unittest.TestCase):
                               ("P003089", "gothic"), ("P003090", "beta"),
                               ("P003092", "arthurian_legends"), ("P003093", "baldassares_travels")):
             with self.subTest(printing_id=pid):
-                self.assertEqual(symbols[pid]["symbol"], expected)
+                self.assertEqual(symbols[pid]["set_symbol"], expected)
 
     def test_alpha_investments_promo_marks(self):
         symbols = load_symbols()
         for pid in ("P000178", "P000302", "P002111", "P003060"):
             with self.subTest(printing_id=pid):
-                self.assertEqual(symbols[pid]["symbol"], "alpha_investments")
+                self.assertEqual(symbols[pid]["set_symbol"], "alpha_investments")
 
     def test_unmarked_and_unknown_are_distinct_exceptions(self):
         for value in ("absent", None):
-            entries = {"P000001": dict(self.entry, symbol=value)}
+            entries = {"P000001": dict(self.entry, set_symbol=value)}
             self.assertEqual(self.load(entries), entries)
 
     def test_invalid_exceptions(self):
-        for entry in (dict(self.entry, source=" "), dict(self.entry, symbol="unknown"),
+        for entry in (dict(self.entry, source=" "), dict(self.entry, set_symbol="unknown"),
                       dict(self.entry, recorded="2026-02-30"), dict(self.entry, extra=True),
-                      {"symbol": "beta"}, None):
+                      {"set_symbol": "beta"}, None):
             with self.subTest(entry=entry), self.assertRaises(ValueError):
                 self.load({"P000001": entry})
         with self.assertRaisesRegex(ValueError, "printing_id"):
@@ -138,15 +139,15 @@ class SymbolTest(unittest.TestCase):
         self.addCleanup(con.close)
         base = build_export(con, symbols={})
         original = next(p for p in base["printings"] if p["set_code"] == "001")
-        self.assertEqual(original["symbol"], "alpha")
+        self.assertEqual(original["set_symbol"], "alpha")
         pid = original["printing_id"]
         for mark in ("beta", "absent", None):
-            result = build_export(con, symbols=self.load({pid: dict(self.entry, symbol=mark)}))
+            result = build_export(con, symbols=self.load({pid: dict(self.entry, set_symbol=mark)}))
             self.assertEqual(result["sets"], base["sets"])
-            self.assertEqual(result["printings"], [dict(p, symbol=mark) if p == original else p
+            self.assertEqual(result["printings"], [dict(p, set_symbol=mark) if p == original else p
                                                    for p in base["printings"]])
         errors = []
-        symbols = self.load({pid: dict(self.entry, symbol="alpha"), "P999999": self.entry})
+        symbols = self.load({pid: dict(self.entry, set_symbol="alpha"), "P999999": self.entry})
         check_symbols(con, load_set_metadata(), symbols, errors)
         self.assertEqual(len(errors), 2)
 
@@ -165,7 +166,7 @@ class MeaningTest(unittest.TestCase):
         con = populated()
         self.addCleanup(con.close)
         export = build_export(con)
-        self.assertEqual({s["set_code"]: s["symbol"] for s in export["sets"]},
+        self.assertEqual({s["set_code"]: s["set_symbol"] for s in export["sets"]},
                          {"001": "alpha", "010": None})
 
     def test_the_export_carries_each_sets_kind_and_derives_released_with_from_it(self):

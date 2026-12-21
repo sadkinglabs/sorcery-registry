@@ -468,7 +468,7 @@
             "type": "integer",
             "description": "Printings in the set."
           },
-          "symbol": {
+          "set_symbol": {
             "$ref": "#/$defs/setSymbol",
             "description": "Default mark for printings of this set. Use 'absent' for unmarked printings and null for an unknown default."
           },
@@ -509,7 +509,7 @@
           "cards",
           "printings",
           "kind",
-          "symbol",
+          "set_symbol",
           "origin",
           "api_url",
           "kairos_url"
@@ -802,7 +802,7 @@
             ],
             "description": "The date this printing reached the public."
           },
-          "symbol": {
+          "set_symbol": {
             "$ref": "#/$defs/setSymbol",
             "description": "Mark on this printing after applying printing-specific overrides."
           },
@@ -952,7 +952,7 @@
           "set_name",
           "set_code",
           "released_at",
-          "symbol",
+          "set_symbol",
           "released_with",
           "product",
           "finish",

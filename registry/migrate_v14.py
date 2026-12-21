@@ -2,7 +2,7 @@
 
     python -m registry.migrate_v14 [--db registry.sqlite]
 
-v14 adds set defaults and resolved printing symbols to the export.
+v14 adds set_symbol to the export: a default on sets, the resolved mark on printings.
 Only the recorded version changes in the database.
 """
 

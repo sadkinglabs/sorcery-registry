@@ -61,8 +61,9 @@ When a new set drops, this is the whole flow. Existing IDs never change; a set r
 3. If the plan is NOT boring, that is the guardrails working, not an error: read `review/pending.json`, write `review/decisions.json` (next section), and re-run against the same snapshot until the plan is clean.
 4. Watch the override notes: if upstream fixed an error we correct in `data/overrides.json`, the sync reports the entry as matching nothing - delete it in this same PR.
 5. Apply against the exact reviewed bytes: `python -m registry.sync --from-file review/upstream-snapshot.json`.
-6. `python -m registry.validate --against origin/main`, then push and open the PR. CI re-proves everything, including that every pre-existing ID survived.
-7. After merge: tag a data release. Bump the patch version for a correction to records the registry already holds (an override, an errata entry) that adds no cards, printings or fields, as v3.5.1 and v3.5.2 were. Bump the minor version for new data (a new set) and for additive shape changes: a `schema_version` bump that only adds fields or sections is a minor release, as v3.1 through v3.4 were. Bump the major version only for a breaking change, one that removes or renames a field or changes what a value means. Write the release notes as the tag message and push the tag:
+6. Read the set symbol on every new promo and preconstructed deck printing from its image, and record each one that departs from its set's default in `data/symbols.json` (see "Set symbols" below), then run `python -m registry.export`. Nothing else prompts for this: a reprint carrying another set's mark looks like any other new printing.
+7. `python -m registry.validate --against origin/main`, then push and open the PR. CI re-proves everything, including that every pre-existing ID survived.
+8. After merge: tag a data release. Bump the patch version for a correction to records the registry already holds (an override, an errata entry) that adds no cards, printings or fields, as v3.5.1 and v3.5.2 were. Bump the minor version for new data (a new set) and for additive shape changes: a `schema_version` bump that only adds fields or sections is a minor release, as v3.1 through v3.4 were. Bump the major version only for a breaking change, one that removes or renames a field or changes what a value means. Write the release notes as the tag message and push the tag:
 
    ```bash
    git tag -a vX.Y.Z -m "<what changed, for consumers>"
@@ -71,7 +72,7 @@ When a new set drops, this is the whole flow. Existing IDs never change; a set r
 
    The `release` workflow does the rest: it re-runs the tests and invariants on the tagged commit, builds the manifest (`python -m registry.manifest --dataset-version vX.Y.Z --out manifest.json`, should you want it locally) and the published objects (`python -m registry.publish`; among them `changes.json`, the way from the previous release tag's export, which the workflow reads from git, and a step that refuses the release if it removes an identifier within a major), uploads the release to its own immutable root on `api.kairosarchive.net`, verifies byte for byte what the CDN serves, marks the root `RELEASED`, lists it in `versions.json`, points the `/vX/` alias at it, and only then publishes the GitHub release with the tag message as its notes and the manifest attached (see "Hosting" below for what each step guarantees). Where pushing tags is not possible (some tooling can push branches but not tags), run the same workflow by hand from the Actions tab with the version and the notes as inputs: it creates the annotated tag on `main` itself and continues identically.
 
-8. Never run the first sync of a new set through the GitHub Action - it applies with `--yes`. The Action is for routine re-syncs once the drop has been reviewed by a human once.
+9. Never run the first sync of a new set through the GitHub Action - it applies with `--yes`. The Action is for routine re-syncs once the drop has been reviewed by a human once.
 
 ## Hosting
 
@@ -182,7 +183,7 @@ Store-kit prize cards, Kickstarter pledge cards and curios were printed but are 
 - **A curio is always a card of its own.** Curios are collectibles, never played, so none is recorded as a printing of a card that is. Each goes under `cards` with its printing(s) in set `CUR`, and its name is the printed name followed by ` (Curio)`: `Bosk Troll (Curio)` beside the official `Bosk Troll`, because card names are unique and the sync identifies cards by name. Where several curios share a printed name, a qualifier goes before the suffix, so the name still ends in ` (Curio)`: `Bosk Troll, variant 2 (Curio)`. Game fields it does not have are null, `rules_text` is `""` when there is none, and notes say what sets it apart and which card it relates to. A note on the official card can say that a curio of it exists. The validator enforces all of this: a card with a `CUR` printing has only `CUR` printings and a `(Curio)` name, and only such a card has one.
 - **Null means unknown.** Never copy a value from another printing. An alternate art usually means a different artist, typeline or flavour text.
 - **Every entry needs a `source` and a `recorded` date.** Sources name a place, never a person, as for notes. The bar for minting an id is a photo of the card or a public source that shows it: ids are permanent, so a record minted in error can only be withdrawn, never taken back.
-- **Set codes.** A promo goes in the publisher's set `999` with the product it was distributed as (`OrganizedPlay`, `Kickstarter`). A printing upstream will never serve and that belongs to no set of theirs goes in a set of the registry's own, whose code is three capital letters (`CUR`, "Curios"), so it can never collide with a publisher's code. A set code must be classified in [`data/sets.json`](data/sets.json) before any entry uses it: a new set of ours gets `"kind": "registry"` and a `symbol` key there.
+- **Set codes.** A promo goes in the publisher's set `999` with the product it was distributed as (`OrganizedPlay`, `Kickstarter`). A printing upstream will never serve and that belongs to no set of theirs goes in a set of the registry's own, whose code is three capital letters (`CUR`, "Curios"), so it can never collide with a publisher's code. A set code must be classified in [`data/sets.json`](data/sets.json) before any entry uses it: a new set of ours gets `"kind": "registry"` and a `set_symbol` key there.
 - **`released_with`** names the set release a promo or curio belongs to, such as `002` for a Beta store-kit card. Leave it null for a printing in a set of kind `release`. For official promos, which the API serves under 999, record it in [`data/released-with.json`](data/released-with.json) instead, with a source.
 
 - **`size`** is not recorded here. A manual printing takes the rule like every other: `Mini` for a `Token`, `Standard` otherwise. An exception goes in [`data/sizes.json`](data/sizes.json).
@@ -240,14 +241,14 @@ The file is shape-checked on load, so a typo is an error rather than a silently 
 
 ## Set symbols
 
-Every set in `data/sets.json` must include both `kind` and `symbol`. Omitting `symbol` fails validation. Use a `setSymbol` identifier, `"absent"` for no mark or `null` for an unknown mark. A printing inherits the default unless its ID appears in the `printings` map in [`data/symbols.json`](data/symbols.json). For example:
+Every set in `data/sets.json` must include both `kind` and `set_symbol`. Omitting `set_symbol` fails validation. Use a `setSymbol` identifier, `"absent"` for no mark or `null` for an unknown mark. A printing inherits the default unless its ID appears in the `printings` map in [`data/symbols.json`](data/symbols.json). For example:
 
 ```json
 {
   "printings": {
     "P003090": {
-      "symbol": "beta",
-      "source": "Contributor-supplied printing list (data/overrides.json at a6d6fa2).",
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
       "recorded": "2026-12-20"
     }
   }
@@ -255,6 +256,8 @@ Every set in `data/sets.json` must include both `kind` and `symbol`. Omitting `s
 ```
 
 The export and validator require a non-empty `data/symbols.json`. If it is missing or empty, restore the file from a known good revision before regenerating the export. Otherwise every exceptional printing would revert to its set default.
+
+**Never assume a mark.** Set `999` defaults to `null`, so a new promo is unknown until someone reads its mark from the card and records it, `"absent"` included. A deck reprint can keep an older set's mark: 92 of the 120 printings in set `008` do not carry its own. Check every promo and deck printing a new set brings before its release.
 
 Record where the information came from and the date you recorded it. An explicit `null` marks a printing as unknown even when its set has a known mark. Remove the entry to restore inheritance. Duplicate keys, unknown IDs and redundant exceptions fail validation. Regenerate with `python -m registry.export` and run `python -m registry.validate`.
 
@@ -276,7 +279,7 @@ On pull requests and pushes to `main`, the validate workflow runs the test suite
 - every printing's slug agrees with its open `slug_history` row, and every card's name and rules text agree with their open history rows,
 - the committed JSON is byte-identical to what the committed database generates, and every record's addresses name the record they sit on,
 - every note sits on a card or printing that exists,
-- symbol exceptions exist, refer to known printings and differ from their set defaults,
+- set symbol exceptions exist, refer to known printings and differ from their set defaults,
 - and against the base branch: every ID that existed before still exists, printings still point at the same card, counters never decreased, and every slug change is explained by `slug_history`.
 
 If any of those fail, the PR does not merge. There is deliberately no way to "fix up" a violation in place; revert and redo the change through the pipeline.

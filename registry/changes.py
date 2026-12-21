@@ -103,7 +103,7 @@ def _changed_fields(before, after, default_symbol=None):
             continue
         if key not in before:
             # When the field first appears, only mark exceptions are news.
-            if key == "symbol":
+            if key == "set_symbol":
                 if after[key] != default_symbol:
                     fields.append(key)
             elif not _says_nothing(after, key, after[key]):
@@ -191,7 +191,7 @@ def diff_exports(previous, current, from_tag, to_tag):
 
     prints_added = sorted(i for i in cur_prints if i not in prev_prints)
     prints_removed = sorted(i for i in prev_prints if i not in cur_prints)
-    defaults = {s["set_code"]: s.get("symbol") for s in current["sets"]}
+    defaults = {s["set_code"]: s.get("set_symbol") for s in current["sets"]}
     prints_changed = []
     for printing_id in sorted(i for i in cur_prints if i in prev_prints):
         printing = cur_prints[printing_id]

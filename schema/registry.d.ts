@@ -219,7 +219,7 @@ export interface RegistrySet {
    * Default mark for printings of this set. Use 'absent' for unmarked printings and null for an
    * unknown default.
    */
-  symbol: SetSymbol;
+  set_symbol: SetSymbol;
   /**
    * What the set is, as the registry records it (data/sets.json); never read from the code.
    * release: a set release, whose printings came out with it. promo: the publisher's bucket for
@@ -316,7 +316,7 @@ export interface Printing {
   /** The date this printing reached the public. */
   released_at: IsoDate | null;
   /** Mark on this printing after applying printing-specific overrides. */
-  symbol: SetSymbol;
+  set_symbol: SetSymbol;
   /**
    * The set release this printing belongs to: a set whose kind is release. For a printing in a
    * release set it is that set. For a promo (a set of kind promo, 999) or a curio (kind registry,
