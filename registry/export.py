@@ -183,7 +183,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
     like overrides."""
     metadata = load_set_metadata()
     symbols = symbols if symbols is not None else load_symbols()
-    defaults = {code: entry.get("symbol") for code, entry in metadata.items()}
+    symbol_defaults = {code: entry.get("symbol") for code, entry in metadata.items()}
     kinds = set_kinds if set_kinds is not None else kinds_from_metadata(metadata)
     held_images = (images if images is not None else load_images()).get("printings", {})
     notes = notes if notes is not None else load_notes()
@@ -262,7 +262,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
                      # for a set nobody has classified, which the
                      # validator refuses.
                      "kind": kinds.get(entry["set_code"]),
-                     "symbol": defaults.get(entry["set_code"]),
+                     "symbol": symbol_defaults.get(entry["set_code"]),
                      # A set only the registry's own records are in - a
                      # code of ours, such as CUR - is itself manual.
                      "origin": "manual" if entry["origins"] == {"manual"} else "api",
@@ -319,7 +319,7 @@ def build_export(con, images=None, errata=None, notes=None, released_with=None, 
             if field == "set_code":
                 # Only a missing override inherits. Null means unknown, "absent" means unmarked.
                 entry = symbols.get(record["printing_id"])
-                record["symbol"] = entry["symbol"] if entry is not None else defaults.get(row[field])
+                record["symbol"] = entry["symbol"] if entry is not None else symbol_defaults.get(row[field])
             elif field == "released_at":
                 # The set release this printing belongs to: its own set's,
                 # or for a promo or a curio, the one recorded by hand.
