@@ -5,8 +5,8 @@ says so, 003 does not exist, and 999 is where the publisher files every
 promo. Nothing about a set can be read from its code's characters. What
 a set is must be recorded, like every other registry-owned fact:
 
-    {"sets": {"001": {"kind": "release", "symbol": "alpha"}, "999": {"kind": "promo"},
-              "CUR": {"kind": "registry"}}}
+    {"sets": {"001": {"kind": "release", "symbol": "alpha"}, "999": {"kind": "promo", "symbol": "absent"},
+              "CUR": {"kind": "registry", "symbol": null}}}
 
     release   a set release: its printings came out with it (Alpha, Gothic)
     promo     the publisher's bucket for promos, which came out with many
@@ -79,15 +79,15 @@ def load_set_metadata(path=SETS_PATH):
         where = f"{path}: set {code}"
         if not isinstance(code, str) or not code or code != code.strip():
             raise ValueError(f"{where}: a set code is a non-empty string")
-        if not isinstance(entry, dict) or "kind" not in entry or set(entry) - {"kind", "symbol"}:
-            raise ValueError(f"{where}: expected kind and an optional symbol")
+        if not isinstance(entry, dict) or set(entry) != {"kind", "symbol"}:
+            raise ValueError(f"{where}: expected exactly kind and symbol (use null for an unknown mark)")
         kind = entry["kind"]
         if kind not in KINDS:
             raise ValueError(f"{where}: kind must be one of {', '.join(KINDS)}")
         if kind == "registry" and not REGISTRY_CODE.match(code):
             raise ValueError(f"{where}: a set of the registry's own has a code of three capital "
                              f"letters, so it can never collide with a publisher's code")
-        check_symbol(entry.get("symbol"), where)
+        check_symbol(entry["symbol"], where)
     return data["sets"]
 
 
@@ -108,7 +108,7 @@ def check_sets(con, kinds, errors):
             continue
         if code not in kinds:
             errors.append(f"data/sets.json: set {code} is not classified; add it with its kind "
-                          f"(release, promo or registry)")
+                          f"(release, promo or registry) and symbol")
         elif kinds[code] == "registry" and row["official"]:
             errors.append(f"data/sets.json: set {code} is the registry's own, but "
                           f"{row['official']} of its printings are official records")

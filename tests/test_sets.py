@@ -53,6 +53,10 @@ class LoadTest(unittest.TestCase):
         for code in ("005", "999"):
             self.assertEqual(metadata[code]["symbol"], "absent")
 
+    def test_missing_symbol_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "set 001: .*symbol"):
+            self.load({"sets": {"001": {"kind": "release"}}})
+
     def test_invalid_symbols_are_rejected(self):
         for value in ("unknown", "@", "", " ", " @", "@ ", "a\nb", 3, False, [], {}):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "symbol"):
@@ -65,11 +69,11 @@ class LoadTest(unittest.TestCase):
         self.assertEqual(kinds["CUR"], "registry")
 
     def test_mistakes_are_errors(self):
-        for bad in ({"sets": {"001": {"kind": "booster"}}},
-                    {"sets": {"001": {"kind": "release", "extra": 1}}},
+        for bad in ({"sets": {"001": {"kind": "booster", "symbol": None}}},
+                    {"sets": {"001": {"kind": "release", "symbol": None, "extra": 1}}},
                     {"sets": {"001": "release"}},
-                    {"sets": {"cur": {"kind": "registry"}}},    # ours are capitals
-                    {"sets": {"998": {"kind": "registry"}}},    # never shaped like theirs
+                    {"sets": {"cur": {"kind": "registry", "symbol": None}}},    # ours are capitals
+                    {"sets": {"998": {"kind": "registry", "symbol": None}}},    # never shaped like theirs
                     {"sets": []}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.load(bad)
