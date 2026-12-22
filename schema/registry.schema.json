@@ -4,6 +4,21 @@
   "title": "Sorcery Card Registry export",
   "description": "Stable identifiers for every card and printing in Sorcery: Contested Realm. codex_id (C000042) identifies a card across all its reprints; printing_id (P000042) identifies one physical print. Key on those two - every other field is data that can change. The shape mirrors the official API: gameplay data lives on the card, physical facts on the printing. This schema is structural: vocabularies noted in descriptions (product, finish, type, rarity, category) are the values observed today, not closed sets, so new official values never become schema violations.",
   "$defs": {
+    "setSymbol": {
+      "enum": [
+        "alpha",
+        "beta",
+        "arthurian_legends",
+        "gothic",
+        "frost_mage_vs_lavamancer",
+        "team_covenant",
+        "alpha_investments",
+        "baldassares_travels",
+        "absent",
+        null
+      ],
+      "description": "Identifier of the printed set mark. 'absent' means no mark, null means unknown."
+    },
     "codexId": {
       "type": "string",
       "pattern": "^C[0-9]{6}$",
@@ -453,6 +468,10 @@
             "type": "integer",
             "description": "Printings in the set."
           },
+          "set_symbol": {
+            "$ref": "#/$defs/setSymbol",
+            "description": "Default mark for printings of this set. Use 'absent' for unmarked printings and null for an unknown default."
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -490,6 +509,7 @@
           "cards",
           "printings",
           "kind",
+          "set_symbol",
           "origin",
           "api_url",
           "kairos_url"
@@ -782,6 +802,10 @@
             ],
             "description": "The date this printing reached the public."
           },
+          "set_symbol": {
+            "$ref": "#/$defs/setSymbol",
+            "description": "Mark on this printing after applying printing-specific overrides."
+          },
           "released_with": {
             "anyOf": [
               {
@@ -928,6 +952,7 @@
           "set_name",
           "set_code",
           "released_at",
+          "set_symbol",
           "released_with",
           "product",
           "finish",

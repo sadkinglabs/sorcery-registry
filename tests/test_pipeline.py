@@ -71,7 +71,8 @@ RAW_API = [
 FIXTURE_SET_KINDS = {"001": "release", "002": "release", "004": "release", "005": "release",
                      "006": "release", "007": "release", "010": "release", "999": "promo",
                      "CUR": "registry"}
-_set_kinds = mock.patch("registry.export.load_sets", return_value=FIXTURE_SET_KINDS)
+FIXTURE_SETS = {code: {"kind": kind} for code, kind in FIXTURE_SET_KINDS.items()}
+_set_kinds = mock.patch("registry.export.load_set_metadata", return_value=FIXTURE_SETS)
 
 
 def setUpModule():
@@ -291,11 +292,13 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(export_one["header"]["sets"], 2)
         self.assertEqual(export_one["sets"], [
             {"set_code": "001", "set_name": "Alpha",
-             "released_at": "2023-06-22", "cards": 1, "printings": 2, "kind": "release", "origin": "api",
+             "released_at": "2023-06-22", "cards": 1, "printings": 2, "kind": "release",
+             "set_symbol": None, "origin": "api",
              "api_url": "https://api.kairosarchive.net/v3/sets/001.json",
              "kairos_url": "https://kairosarchive.net/sets/001"},
             {"set_code": "010", "set_name": "Gothic",
-             "released_at": "2026-05-01", "cards": 1, "printings": 1, "kind": "release", "origin": "api",
+             "released_at": "2026-05-01", "cards": 1, "printings": 1, "kind": "release",
+             "set_symbol": None, "origin": "api",
              "api_url": "https://api.kairosarchive.net/v3/sets/010.json",
              "kairos_url": "https://kairosarchive.net/sets/010"},
         ])
@@ -787,13 +790,13 @@ class MigrationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             migrate(con)
 
-    def test_v13_records_the_version_and_refuses_anything_but_v12(self):
+    def test_v14_records_the_version_and_refuses_anything_but_v13(self):
         from registry import SCHEMA_VERSION
         from registry.db import get_meta
-        from registry.migrate_v13 import migrate
+        from registry.migrate_v14 import migrate
         con = open_db(":memory:")
         con.executescript(DDL)
-        con.execute("INSERT INTO meta VALUES ('schema_version', '12')")
+        con.execute("INSERT INTO meta VALUES ('schema_version', '13')")
         migrate(con)
         self.assertEqual(get_meta(con, "schema_version"), str(SCHEMA_VERSION))
         with self.assertRaises(ValueError):

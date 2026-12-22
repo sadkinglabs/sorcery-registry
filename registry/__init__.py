@@ -55,7 +55,9 @@ API slug demoted to an ordinary, mutable column.
 # The rule (a Token printing is Mini, every other is Standard) applies at
 # export time, and data/sizes.json records the exceptions, each with its
 # source. No database change beyond the version.
-SCHEMA_VERSION = 13
+# v14: sets carry a default set_symbol and printings carry the resolved mark.
+# No database change beyond the version.
+SCHEMA_VERSION = 14
 API_URL = "https://api.sorcerytcg.com/api/cards"
 
 # Where the published records live. api_url on every record points at the

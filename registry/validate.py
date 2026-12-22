@@ -39,6 +39,8 @@ Checks, in order:
     (registry/normalise.py fills the half upstream leaves out).
 13. Every entry in data/sizes.json names a printing that exists and
     gives it a size the rule (Token mini, else standard) does not.
+14. data/symbols.json must contain exceptions. Each entry names an
+    existing printing and differs from the default mark in data/sets.json.
 
 Exit code 0 when every check passes, 1 with a list of violations otherwise.
 """
@@ -59,7 +61,8 @@ from .normalise import UNIT_TYPES
 from .ids import id_number
 from .manual import check_manual, load_manual, load_released_with
 from .sizes import check_sizes, load_sizes
-from .sets import check_sets, load_sets
+from .sets import check_sets, kinds_from_metadata, load_set_metadata
+from .symbols import check_symbols, load_symbols
 from .notes import check_notes, load_notes
 
 REQUIRED_TRIGGERS = {
@@ -369,7 +372,9 @@ def main():
     check_errata(con, load_errata(), errors)
     check_notes(con, load_notes(), errors)
     check_sizes(con, load_sizes(), errors)
-    kinds = load_sets()
+    metadata = load_set_metadata()
+    kinds = kinds_from_metadata(metadata)
+    check_symbols(con, metadata, load_symbols(), errors)
     check_sets(con, kinds, errors)
     check_manual(con, load_manual(kinds=kinds), load_released_with(kinds=kinds), errors, kinds=kinds)
     check_export_matches(con, args.export, errors)

@@ -5,8 +5,8 @@ says so, 003 does not exist, and 999 is where the publisher files every
 promo. Nothing about a set can be read from its code's characters. What
 a set is must be recorded, like every other registry-owned fact:
 
-    {"sets": {"001": {"kind": "release"}, "999": {"kind": "promo"},
-              "CUR": {"kind": "registry"}}}
+    {"sets": {"001": {"kind": "release", "set_symbol": "alpha"}, "999": {"kind": "promo", "set_symbol": null},
+              "CUR": {"kind": "registry", "set_symbol": null}}}
 
     release   a set release: its printings came out with it (Alpha, Gothic)
     promo     the publisher's bucket for promos, which came out with many
@@ -14,8 +14,9 @@ a set is must be recorded, like every other registry-owned fact:
     registry  a set of the registry's own, for printings the official API
               will never serve (CUR, the curios)
 
-The export publishes the kind on every set, and everything that asks
-"which release did this come out with" reads it. The validator refuses a
+The export publishes kind and a nullable symbol identifier on every set.
+"absent" means the printing has no mark. Null means the mark is unknown.
+Release rules still depend on kind alone. The validator refuses a
 set the file does not classify, so a new set from upstream stops the
 release until a person says what it is.
 
@@ -44,8 +45,26 @@ CURIOS = "CUR"
 CURIO_SUFFIX = " (Curio)"
 
 
+SYMBOLS = ("alpha", "beta", "arthurian_legends", "gothic", "frost_mage_vs_lavamancer",
+           "team_covenant", "alpha_investments", "baldassares_travels", "absent")
+
+
+def check_symbol(value, where):
+    if value is not None and value not in SYMBOLS:
+        raise ValueError(f"{where}: unknown symbol {value!r}")
+
+
 def load_sets(path=SETS_PATH):
-    """{set_code: kind}, shape-checked. A missing file means no set is
+    """The classification used by release and validation rules."""
+    return kinds_from_metadata(load_set_metadata(path))
+
+
+def kinds_from_metadata(metadata):
+    return {code: entry["kind"] for code, entry in metadata.items()}
+
+
+def load_set_metadata(path=SETS_PATH):
+    """{set_code: metadata}, shape-checked. A missing file means no set is
     classified, which the validator reports for every set held."""
     path = Path(path)
     if not path.exists():
@@ -56,21 +75,20 @@ def load_sets(path=SETS_PATH):
     extra = sorted(set(data) - {"_comment", "sets"})
     if extra:
         raise ValueError(f"{path}: unknown key(s) {', '.join(extra)}")
-    kinds = {}
     for code, entry in data["sets"].items():
         where = f"{path}: set {code}"
         if not isinstance(code, str) or not code or code != code.strip():
             raise ValueError(f"{where}: a set code is a non-empty string")
-        if not isinstance(entry, dict) or set(entry) != {"kind"}:
-            raise ValueError(f"{where}: expected {{\"kind\": ...}}")
+        if not isinstance(entry, dict) or set(entry) != {"kind", "set_symbol"}:
+            raise ValueError(f"{where}: expected exactly kind and set_symbol (use null for an unknown mark)")
         kind = entry["kind"]
         if kind not in KINDS:
             raise ValueError(f"{where}: kind must be one of {', '.join(KINDS)}")
         if kind == "registry" and not REGISTRY_CODE.match(code):
             raise ValueError(f"{where}: a set of the registry's own has a code of three capital "
                              f"letters, so it can never collide with a publisher's code")
-        kinds[code] = kind
-    return kinds
+        check_symbol(entry["set_symbol"], where)
+    return data["sets"]
 
 
 def is_release(set_code, kinds):
@@ -90,7 +108,7 @@ def check_sets(con, kinds, errors):
             continue
         if code not in kinds:
             errors.append(f"data/sets.json: set {code} is not classified; add it with its kind "
-                          f"(release, promo or registry)")
+                          f"(release, promo or registry) and set_symbol")
         elif kinds[code] == "registry" and row["official"]:
             errors.append(f"data/sets.json: set {code} is the registry's own, but "
                           f"{row['official']} of its printings are official records")

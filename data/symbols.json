@@ -1,0 +1,975 @@
+{
+  "_comment": "Printing marks that differ from the default in data/sets.json. Keyed by printing_id. See registry/symbols.py.",
+  "printings": {
+    "P000005": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000006": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000035": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000036": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000053": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000178": {
+      "set_symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
+    },
+    "P000223": {
+      "set_symbol": "team_covenant",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P000232": {
+      "set_symbol": "alpha",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P000265": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000302": {
+      "set_symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
+    },
+    "P000319": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P000320": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P000405": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000511": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000512": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P000906": {
+      "set_symbol": "alpha",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P001321": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001326": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001331": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001336": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001501": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001592": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001595": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001598": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001601": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001606": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001611": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001616": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001621": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001626": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001631": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001638": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001639": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001640": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001641": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001642": {
+      "set_symbol": "alpha",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P001646": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001649": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001652": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001655": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001656": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001657": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001658": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001659": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001660": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001661": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001662": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001663": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001664": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001665": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001666": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001667": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001668": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001669": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001670": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001683": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001720": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001733": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001763": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001764": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001851": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P001992": {
+      "set_symbol": "team_covenant",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002037": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002098": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002111": {
+      "set_symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
+    },
+    "P002112": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002127": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002155": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002158": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002160": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002161": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002164": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002167": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002168": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002171": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002172": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002175": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002176": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002334": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P002557": {
+      "set_symbol": "absent",
+      "source": "Confirmed by the registry owner, 2026-12-22: same art and printing as P002559, whose image shows no set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002559": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002737": {
+      "set_symbol": "absent",
+      "source": "Confirmed by the registry owner, 2026-12-22: same art and printing as P002739, whose image shows no set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002739": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002795": {
+      "set_symbol": "absent",
+      "source": "Confirmed by the registry owner, 2026-12-22: same art and printing as P002797, whose image shows no set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002797": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002863": {
+      "set_symbol": "absent",
+      "source": "Confirmed by the registry owner, 2026-12-22: same art and printing as P002865, whose image shows no set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P002865": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003059": {
+      "set_symbol": "team_covenant",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003060": {
+      "set_symbol": "alpha_investments",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-22"
+    },
+    "P003062": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003063": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003064": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003065": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003066": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003067": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003068": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003069": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003077": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003078": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003079": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003080": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003081": {
+      "set_symbol": "absent",
+      "source": "Read from the printing's image. No visible set mark.",
+      "recorded": "2026-12-22"
+    },
+    "P003089": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003090": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003092": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003093": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003096": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003097": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003098": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003099": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003100": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003101": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003102": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003103": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003104": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003105": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003106": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003107": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003108": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003109": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003110": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003111": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003112": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003113": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003114": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003115": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003117": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003118": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003119": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003121": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003122": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003123": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003124": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003126": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003129": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003130": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003131": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003132": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003135": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003136": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003137": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003138": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003139": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003140": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003142": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003144": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003145": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003146": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003147": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003148": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003149": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003151": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003153": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003154": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003155": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003156": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003157": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003158": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003159": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003160": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003161": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003163": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003164": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003166": {
+      "set_symbol": "alpha",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003170": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003172": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003173": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003178": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003179": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003180": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003181": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003182": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003183": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003185": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003186": {
+      "set_symbol": "arthurian_legends",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003187": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003188": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003189": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003190": {
+      "set_symbol": "beta",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003192": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003193": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003194": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003195": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003196": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003197": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003198": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003199": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003200": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003201": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003202": {
+      "set_symbol": "alpha",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003204": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003205": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003206": {
+      "set_symbol": "baldassares_travels",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    },
+    "P003208": {
+      "set_symbol": "gothic",
+      "source": "Read from the printing's image.",
+      "recorded": "2026-12-20"
+    }
+  }
+}

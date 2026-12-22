@@ -75,9 +75,9 @@ No keys, no signup. Two courtesies are required of automated clients: send a `Us
 
 ```jsonc
 {
-  "header":        { "schema_version": 12, "source": "...", "sets": 6, "cards": 1100, ... },
+  "header":        { "schema_version": 14, "source": "...", "sets": 7, "cards": 1169, "printings": 3208, ... },
   "sets":          [ { "set_code": "001", "set_name": "Alpha", "released_at": "2023-06-22",
-                       "cards": 407, "printings": 817, "kind": "release", "origin": "api",
+                       "cards": 407, "printings": 817, "kind": "release", "set_symbol": "alpha", "origin": "api",
                        "api_url": "https://api.kairosarchive.net/v3/sets/001.json",
                        "kairos_url": "https://kairosarchive.net/sets/001" }, ... ],
   "cards":         [ { "codex_id": "C000001", "name": "Apprentice Wizard",
@@ -88,20 +88,21 @@ No keys, no signup. Two courtesies are required of automated clients: send a `Us
                        "rules_text": "Spellcaster\nGenesis → Draw a spell.", "back": null, "errata": false,
                        "set_codes": ["001", "002", "999"],
                        "printing_ids": ["P000001", "P000002", "P000003", "P000004", "P000005", "P000006"],
-                       "default_printing_id": "P000002",
+                       "default_printing_id": "P000003",
                        "api_url": "https://api.kairosarchive.net/v3/cards/C000001.json",
                        "kairos_url": "https://kairosarchive.net/cards/C000001",
-                       "image_urls": null, "image_status": "missing",
+                       "image_urls": { ... }, "image_status": "lowres",
                        "origin": "api", "manual": null, "notes": [] } ],
   "printings":     [ { "printing_id": "P000001", "codex_id": "C000001", "card_name": "Apprentice Wizard",
-                       "set_name": "Alpha", "set_code": "001", "released_at": "2023-06-22",
-                       "released_with": "001", "product": "Booster", "finish": "Standard", "slug": "001-apprentice_wizard-b-s",
+                       "set_name": "Alpha", "set_code": "001", "set_symbol": "alpha", "released_at": "2023-06-22",
+                       "released_with": "001", "product": "Booster", "finish": "Standard", "size": "Standard",
+                       "slug": "001-apprentice_wizard-b-s",
                        "artist": "Ossi Hiekkala", "artist_slug": "ossi_hiekkala", "flavour_text": "",
                        "typeline": "An Ordinary Mortal new to power", "back": null,
-                       "printed_as_current": true, "retired_at": null,
+                       "image_hash": "daebc5e78333", "printed_as_current": true, "retired_at": null,
                        "api_url": "https://api.kairosarchive.net/v3/printings/P000001.json",
                        "kairos_url": "https://kairosarchive.net/printings/P000001",
-                       "image_urls": null, "image_status": "missing",
+                       "image_urls": { ... }, "image_status": "lowres",
                        "origin": "api", "manual": null, "notes": [] } ],
   "slug_history":  [ { "slug": "...", "printing_id": "P000001", "valid_from": "2026-08-19", "valid_to": null } ],
   "name_history":  [ { "name": "...", "codex_id": "C000001", "valid_from": "2026-08-19", "valid_to": null } ],
@@ -128,6 +129,7 @@ Practical notes:
 - **Notes hold what the official API does not say.** Every card and printing carries `notes`, usually empty: facts the API has no place for, such as a promo that was prize support in a particular store kit. Each note gives its `source` and the date it was `recorded`. Notes are kept by hand in [`data/notes.json`](data/notes.json), and CI checks every note sits on a real record. A note never contradicts a field: a fact that fits a field is a correction, made through [`data/overrides.json`](data/overrides.json). Notes are reports, not official data, so quote the source with the fact.
 - **Some records are kept by hand.** The official API does not serve everything that was printed: store-kit prize cards, Kickstarter pledge cards and curios exist only on tables and in binders. The registry records them by hand in [`data/manual.json`](data/manual.json), with the same fields as every other record and ids from the same counters. Each record says who stands behind it: `origin` is `api` when the API serves it and `manual` when the registry recorded it, and `manual` gives the source and the date. When the API later serves a manual record and a person confirms the match, the record keeps its id and becomes `api`, and `manual.confirmed_at` records the day. A manual record found to be wrong is never deleted; `manual.withdrawn` marks it. A manual printing's slug is the registry's prediction in the publisher's own shape and may change when the record is confirmed, so treat it like every slug: a lookup, never a key.
 - **`released_with` names the set release a printing belongs to.** Upstream files every promo under set 999, but a store-kit promo is part of a set's release. For a printing in a set whose `kind` is `release`, `released_with` is that set. For a promo or a curio, it is the release recorded by hand in [`data/released-with.json`](data/released-with.json) or `data/manual.json`, and null until someone records it. So "everything that came out with Beta" is one filter.
+- **`set_symbol` identifies the printed set mark.** Each set has a default in [`data/sets.json`](data/sets.json). Use the printing's `set_symbol` directly. It already includes any exception from [`data/symbols.json`](data/symbols.json). For example, `P003090` belongs to set `008` and bears the `beta` mark. `"absent"` means no mark and `null` means unknown, which is what a promo is until someone reads its mark from the card.
 - **`size` says how big the card is.** Every printing is `Standard` or `Mini` (half size, as many tokens are printed). The official API does not say, so the registry does: a printing of a `Token` is `Mini` and every other printing `Standard`, with each exception recorded by hand, with its source, in [`data/sizes.json`](data/sizes.json). The same token can come in both: the usual Foot Soldier is a mini, but the Dust store version is full size.
 - **Migrating existing data keyed on slugs:** look each slug up in `slug_history`, which maps every slug that has ever existed (current and superseded) to its `printing_id`. Do it once and the next naming convention change costs you nothing.
 - **Retired printings** (removed upstream) keep their rows and IDs, marked with a `retired_at` date, so old references never dangle. Cards are never removed at all.
@@ -162,7 +164,7 @@ Seven tools, each returning a small, focused answer rather than the whole databa
 | `get_card` | One card by `codex_id`, with its gameplay data and every printing of it. |
 | `get_printing` | One physical print by `printing_id`, with its set, product, finish and current slug. |
 | `search_cards` | Cards by name, type, category, element, rarity, keyword, set, or errata status. |
-| `search_printings` | Physical printings by card name, set, product line (Booster, BoxTopper, Dust, ...) or finish - "what's in the Arthurian Legends box topper" is one call. |
+| `search_printings` | Physical printings by card name, set, product line (Booster, BoxTopper, Dust, ...), finish, size or printed set symbol. For example, `card_set="008", set_symbol="beta"` finds Frost Mage vs. Lavamancer printings bearing the Beta mark. Use `set_symbol="absent"` for unmarked printings. |
 | `set_contents` | Every distinct card in a set - the authoritative answer to "how many cards are in set X", which the official data states nowhere. |
 | `registry_stats` | Totals, per-set counts, and the product lines with printing counts. |
 
