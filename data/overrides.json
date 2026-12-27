@@ -252,5 +252,25 @@
     },
     "retroactive": true,
     "reason": "API data error: upstream serves Pathfinder with its Alpha wording (\"Tap → If able, play the topmost site of your atlas to an adjacent location and move there.\"). The card was reworded for Beta and the Beta text is the current one, as the Beta printing P001624 shows. Retroactive because the current text has been the Beta wording since before the registry began recording; only the record was wrong. The Alpha wording is recorded as the printed face in data/errata.json. Supplied by the registry owner, 2026-12-19; checked against the served images of P001622 and P001624."
+  },
+  {
+    "match": {
+      "card_name": "Invasion"
+    },
+    "set_fields": {
+      "rules_text": "At the end of your turn, summon a Foot Soldier token to each affected enemy site with no units. Lasts 3 of your turns."
+    },
+    "retroactive": true,
+    "reason": "API data error: upstream serves a line break in the middle of the first sentence (\"summon a\\nFoot Soldier token\"). A newline separates abilities, so consumers draw the sentence as two. The wording is unchanged; the break is replaced by a space. Retroactive because the card never changed, only the record was wrong. Checked against the served image of P001833, 2026-12-27."
+  },
+  {
+    "match": {
+      "card_name": "Wall of Brambles"
+    },
+    "set_fields": {
+      "rules_text": "Conjure atop the border of an allied site.\nWhenever an enemy traverses this wall on the ground, it takes 2 damage."
+    },
+    "retroactive": true,
+    "reason": "API data error: upstream serves a line break in the middle of the second ability (\"traverses this wall\\non the ground\"). A newline separates abilities, so consumers draw the sentence as two. The wording is unchanged; the break is replaced by a space. Retroactive because the card never changed, only the record was wrong. Checked against the served image of P002094, 2026-12-27."
   }
 ]

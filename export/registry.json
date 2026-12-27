@@ -25333,7 +25333,7 @@
       "thr_earth": 0,
       "thr_fire": 2,
       "thr_water": 0,
-      "rules_text": "At the end of your turn, summon a\nFoot Soldier token to each affected enemy site with no units. Lasts 3 of your turns.",
+      "rules_text": "At the end of your turn, summon a Foot Soldier token to each affected enemy site with no units. Lasts 3 of your turns.",
       "back": null,
       "errata": false,
       "set_codes": [
@@ -31716,7 +31716,7 @@
       "thr_earth": 1,
       "thr_fire": 0,
       "thr_water": 0,
-      "rules_text": "Conjure atop the border of an allied site.\nWhenever an enemy traverses this wall\non the ground, it takes 2 damage.",
+      "rules_text": "Conjure atop the border of an allied site.\nWhenever an enemy traverses this wall on the ground, it takes 2 damage.",
       "back": null,
       "errata": false,
       "set_codes": [
@@ -209539,7 +209539,7 @@
       "thr_earth": 0,
       "thr_fire": 2,
       "thr_water": 0,
-      "rules_text": "At the end of your turn, summon a\nFoot Soldier token to each affected enemy site with no units. Lasts 3 of your turns.",
+      "rules_text": "At the end of your turn, summon a Foot Soldier token to each affected enemy site with no units. Lasts 3 of your turns.",
       "back": null
     },
     {
@@ -213585,7 +213585,7 @@
       "thr_earth": 1,
       "thr_fire": 0,
       "thr_water": 0,
-      "rules_text": "Conjure atop the border of an allied site.\nWhenever an enemy traverses this wall\non the ground, it takes 2 damage.",
+      "rules_text": "Conjure atop the border of an allied site.\nWhenever an enemy traverses this wall on the ground, it takes 2 damage.",
       "back": null
     },
     {
